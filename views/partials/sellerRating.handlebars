@@ -1,0 +1,9 @@
+<section class="seller-rating-partial">
+  <h2>Seller Information</h2>
+  <p>Seller: <a href="/sellers/{{seller._id}}">{{seller.email}}</a></p>
+  {{#if sellerReviewCount}}
+    <p>Average Rating: {{sellerAverageRating}} / 5 ({{sellerReviewCount}} reviews)</p>
+  {{else}}
+    <p>Average Rating: No reviews yet</p>
+  {{/if}}
+</section>

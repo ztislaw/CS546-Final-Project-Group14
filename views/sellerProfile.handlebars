@@ -1,0 +1,69 @@
+<section class="seller-profile">
+  <h1>Seller Profile</h1>
+  <p class="seller-email">{{seller.email}}</p>
+
+  <div class="rating-summary">
+    {{#if reviewCount}}
+      <p id="average-rating">
+        Average Rating: <strong>{{averageRating}} / 5</strong> ({{reviewCount}} reviews)
+      </p>
+    {{else}}
+      <p id="average-rating">No reviews yet.</p>
+    {{/if}}
+  </div>
+
+  {{#if canReview}}
+    <section class="review-form-section">
+      <h2>Leave a Review</h2>
+      <p id="review-error" class="error" aria-live="polite" hidden></p>
+
+      <form action="/reviews" method="POST" id="review-form">
+        <input type="hidden" name="sellerId" id="sellerId" value="{{seller._id}}" />
+        <input type="hidden" name="transactionId" id="transactionId" value="{{eligibleTransactionId}}" />
+
+        <div class="form-group">
+          <label for="rating">Rating (1 to 5)</label>
+          <select name="rating" id="rating" required>
+            <option value="">Select a rating</option>
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Good</option>
+            <option value="3">3 - Average</option>
+            <option value="2">2 - Poor</option>
+            <option value="1">1 - Very Poor</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="review-text">Review</label>
+          <textarea name="text" id="review-text" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" id="review-submit">Submit Review</button>
+      </form>
+    </section>
+  {{/if}}
+
+  <section class="reviews-section">
+    <h2>Reviews</h2>
+
+    {{#if reviews.length}}
+      <ul id="reviews-list">
+        {{#each reviews}}
+          <li class="review-card" data-review-id="{{_id}}">
+            <p class="review-rating">Rating: {{rating}} / 5</p>
+            <p class="review-text">{{text}}</p>
+            <p class="review-meta">Posted: {{createdAt}}</p>
+            {{#if isAuthor}}
+              <div class="review-actions">
+                <button type="button" class="edit-review-btn" data-review-id="{{_id}}">Edit</button>
+                <button type="button" class="delete-review-btn" data-review-id="{{_id}}">Delete</button>
+              </div>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p id="no-reviews-msg">This seller has not received any reviews yet.</p>
+    {{/if}}
+  </section>
+</section>

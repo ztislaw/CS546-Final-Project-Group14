@@ -1,0 +1,17 @@
+<section class="auth-page">
+  <h1>Resend Verification Email</h1>
+
+  <p id="error-message" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+  <p id="status-message" class="success" {{#unless message}}hidden{{/unless}}>{{message}}</p>
+
+  <form action="/resend-verification" method="POST" id="resend-form">
+    <div class="form-group">
+      <label for="email">Stevens Email (@stevens.edu)</label>
+      <input type="email" name="email" id="email" value="{{email}}" required />
+    </div>
+
+    <button type="submit" id="resend-submit">Send Verification Link</button>
+  </form>
+
+  <p><a href="/login">Back to Log In</a></p>
+</section>

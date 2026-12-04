@@ -1,0 +1,13 @@
+<section class="auth-page">
+  <h1>Email Verification</h1>
+
+  {{#if success}}
+    <p class="success">{{message}}</p>
+    <p><a href="/login">Continue to Log In</a></p>
+  {{else}}
+    <p class="error">{{error}}</p>
+    <p><a href="/resend-verification">Request a new verification email</a></p>
+  {{/if}}
+
+  <p><a href="/">Return to Home</a></p>
+</section>

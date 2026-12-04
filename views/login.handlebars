@@ -1,0 +1,22 @@
+<section class="auth-page">
+  <h1>Log In</h1>
+
+  <p id="error-message" class="error" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+
+  <form action="/login" method="POST" id="login-form">
+    <div class="form-group">
+      <label for="email">Stevens Email</label>
+      <input type="email" name="email" id="email" value="{{email}}" required />
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" name="password" id="password" required />
+    </div>
+
+    <button type="submit" id="login-submit">Log In</button>
+  </form>
+
+  <p>Need an account? <a href="/register">Register here</a>.</p>
+  <p>Need a new verification link? <a href="/resend-verification">Resend verification email</a>.</p>
+</section>

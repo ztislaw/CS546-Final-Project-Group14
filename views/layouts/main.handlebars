@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{title}} | Stevens Campus Marketplace</title>
+    <link rel="stylesheet" href="/public/css/sitestyles.css" />
+    {{#if pageCss}}
+      <link rel="stylesheet" href="/public/css/{{pageCss}}" />
+    {{/if}}
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a>
+        {{#if isAuthenticated}}
+          <a href="/listings/new">Create Listing</a>
+          <a href="/listings/my">My Listings</a>
+          <a href="/requests/my">My Requests</a>
+          <a href="/transactions">Transactions</a>
+          <a href="/favorites">Favorites</a>
+          <a href="/conversations">Messages</a>
+          <a href="/sellers/{{currentUser._id}}">My Profile</a>
+          <a href="/logout">Log Out</a>
+        {{else}}
+          <a href="/login">Log In</a>
+          <a href="/register">Register</a>
+        {{/if}}
+      </nav>
+    </header>
+
+    {{#if isAuthenticated}}
+      {{#unless verified}}
+        <aside class="verification-banner">
+          <p>
+            Your account is not verified yet.
+            <a href="/resend-verification">Resend verification email</a>
+            to access marketplace features.
+          </p>
+        </aside>
+      {{/unless}}
+    {{/if}}
+
+    <main>
+      {{{body}}}
+    </main>
+
+    <footer>
+      <p>Stevens Campus Marketplace</p>
+    </footer>
+
+    {{#if pageJs}}
+      <script src="/public/js/{{pageJs}}"></script>
+    {{/if}}
+  </body>
+</html>
