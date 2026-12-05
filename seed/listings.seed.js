@@ -60,4 +60,35 @@ const sampleListings = [
   ];
 
 
+export async function seedListings(seedUsers){
+    if(!Array.isArray(seedUsers) || seedUsers.length ===0) {
+        throw 'seedListings needs an array of seeded users';
+    }
+    //accept either user docs or id
+    const userIds = seedUsers.map((u)=> {
+        return typeof u === 'string' ? u : u._id.toString();
+    });
+
+    const listingCollection = await listings();
+    const created = []
+
+    for(const {seller, daysAgo,...fields} of sampleListings){
+        const sellerId = userIds[seller % userIds.length];
+        const listing =await createListing(sellerId,{...fields, imageUrl:`/public/images/seed/${CATEGORY_IMAGE[fields.category]}`});
+
+        //createdAt is a part b feild, so the seed can backdate it 
+        const date = new Date(Date.now() - daysAgo*24*60*60*1000);
+        await listingCollection.updateOne(
+            {_id:listing._id},
+            {$set:{createdAt:date, updatedAt:date}}
+        );
+        created.push({...listing, createdAt:date, updatedAt:date});
+    }
+
+    console.log(`Seed ${created.length} listings`)
+    return created;
+}
+
+
+
 
