@@ -112,3 +112,54 @@ export const validateListingFields = (fields) => {
   };
 
 
+
+
+
+//data layer functions
+export async function getListingById(id) {
+    id = helpers.checkId(id, 'listing id');
+    const listingCollection = await listings();
+    const listing = await listingCollection.findOne({ _id: new ObjectId(id) });
+    if (!listing){
+        throw 'Error: Listing not found';
+    }
+
+    return listing;
+  }
+  
+
+
+  export async function createListing(sellerId, fields) {
+    sellerId = helpers.checkId(sellerId, 'seller id');
+    const { clean, errors } = validateListingFields(fields);
+    if (errors.length > 0){
+        throw errors.join(' ');
+    } 
+  
+    const now = new Date();
+    const newListing = {
+      sellerId: new ObjectId(sellerId),
+      ...clean,
+      createdAt: now,
+      updatedAt: now,
+      // Owned by Part C; B only sets the initial values on insert
+      status: 'Available',
+      activeTransactionId: null,
+      requests: []
+    };
+  
+    const listingCollection = await listings();
+    const insertInfo = await listingCollection.insertOne(newListing);
+    if (!insertInfo.acknowledged || !insertInfo.insertedId)
+      throw 'Error: Could not create listing';
+    return await getListingById(insertInfo.insertedId.toString());
+  }
+  
+  export async function getListingsBySeller(sellerId) {
+    sellerId = helpers.checkId(sellerId, 'seller id');
+    const listingCollection = await listings();
+    return await listingCollection
+      .find({ sellerId: new ObjectId(sellerId) })
+      .sort({ createdAt: -1 })
+      .toArray();
+  }
