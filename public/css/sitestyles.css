@@ -23,7 +23,7 @@ h1{
 }
 
 h2{
-    font-size: 28px;
+    font-size: 22px;
     margin: 0 0 16px;
 }
 
@@ -89,16 +89,23 @@ header nav a:focus{
 
 
 .verification-banner{
-    backfground-color: cornsilk;
+    background-color: cornsilk;
     padding: 8px 16px;
     text-align: center;
 }
 
 
-main{
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    min-height: 70vh;
+}
+
+footer {
     border-top: 1px solid lightgray;
     color: dimgray;
-    padding:16px;
+    padding: 16px;
     text-align: center;
 }
 
@@ -147,11 +154,7 @@ button:disabled{
 }
 
 
-button:disabled{
-    opacity: 0.6;
-    cursor: not-allowed;
 
-}
 
 
 .btn-secondary{
@@ -334,6 +337,10 @@ Listing card markup (shared by B's pages and D's home pages):
 }
 
 
+.listing-card-title {
+    font-size: 16px;
+    margin: 0 0 6px;
+}
 
 
 .listing-card-title a{
@@ -363,6 +370,28 @@ Listing card markup (shared by B's pages and D's home pages):
 }
 
 
+
+
+
+
+
+/*small screens*/
+
+@media (max-width: 900px){
+.listing-grid{
+    grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:500px){
+    .listing-grid{
+        grid-template-columns: 1fr;
+    }
+
+    h1{
+        font-size: 24px;
+    }
+}
 
 
 
