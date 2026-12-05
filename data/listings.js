@@ -6,8 +6,8 @@ import { listings } from '../config/mongoCollections.js';
 import helpers from '../helpers.js';
 
 
-export const CATEGORIES = ['Textbooks', 'ELectronics', 'Dorm Essentials', 'Furniture', 'Clothing', 'Other']
-export const CONDITIONS = ['New', 'Like New', 'GOod', 'Fair', 'Poor']
+export const CATEGORIES = ['Textbooks', 'Electronics', 'Dorm Essentials', 'Furniture', 'Clothing', 'Other'];
+export const CONDITIONS = ['New', 'Like New', 'Good', 'Fair', 'Poor'];
 
 const LOCAL_IMAGE_PATH = /^\/public\/(uploads|images\/seed)\/[\w-]+\.(jpg|jpeg|png|webp)$/i;
 
@@ -34,4 +34,81 @@ export const checkDescription = (desc) => {
     return checkText(desc, 'Description', 10, 1000);
 
 }
+
+
+export const checkPrice = (price) => {
+    if (typeof price === 'number') {
+        price = String(price);
+
+    }
+    if (typeof price !== 'string' || price.trim() === ''){
+        throw 'Price is required.';
+    } 
+    price = price.trim();
+    if (!/^\d+(\.\d{1,2})?$/.test(price)){
+        throw 'Price must be a number with at most 2 decimal places.';
+    }
+
+    const value = Number(price);
+    if (value < 0.01 || value > 10000) throw 'Price must be between $0.01 and $10,000.';
+    return value; //stored as a Number so D can sort/filter by price
+  };
+  
+
+  export const checkCategory = (category) => {
+    if (typeof category !== 'string' || !CATEGORIES.includes(category.trim())){
+        throw 'please choose a valid category.';
+    }
+    return category.trim();
+  };
+
+
+  export const checkCondition = (condition) => {
+    if (typeof condition !== 'string' || !CONDITIONS.includes(condition.trim())){
+        throw 'please choose a valid item condition.';
+    }
+
+    return condition.trim();
+  };
+  
+  export const checkImageUrl = (imageUrl) => {
+    imageUrl = checkText(imageUrl, 'Image URL', 1, 2048);
+    if (LOCAL_IMAGE_PATH.test(imageUrl)) return imageUrl;
+    let parsed;
+    try {
+      parsed = new URL(imageUrl);
+    } catch {
+      throw 'Image URL is not a valid URL.';
+    }
+    // Blocks javascript:, data:, etc.
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')
+      throw 'Image URL must start with http:// or https://.';
+    return imageUrl;
+  };
+
+
+
+
+// validates every field and collects all errors, so a form can show them together.
+export const validateListingFields = (fields) => {
+    const checks = {
+      title: checkTitle,
+      description: checkDescription,
+      price: checkPrice,
+      category: checkCategory,
+      condition: checkCondition,
+      imageUrl: checkImageUrl
+    };
+    const clean = {};
+    const errors = [];
+    for (const [key, check] of Object.entries(checks)) {
+      try {
+        clean[key] = check(fields?.[key]);
+      } catch (e) {
+        errors.push(e);
+      }
+    }
+    return { clean, errors };
+  };
+
 
