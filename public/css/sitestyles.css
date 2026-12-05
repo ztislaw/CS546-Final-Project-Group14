@@ -1,0 +1,55 @@
+
+{
+    box-sizing: border-box;
+}
+
+
+[hidden]{
+    display: none !important; 
+}
+
+body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    color:black;
+    background-color: whitesmoke;
+}
+
+h1{
+    font-size: 28px;
+    margin: 0 0 16px;
+}
+
+h2{
+    font-size: 28px;
+    margin: 0 0 16px;
+}
+
+
+h3{
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+a{
+    color:firebrick;
+}
+
+a:hover{
+    color:darkred;
+}
+
+img{
+    max-width: 100%;
+}
+
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus{
+    outline: 3px solid firebrick;
+    outline-offset: 2px;
+}
