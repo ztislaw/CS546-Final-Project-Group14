@@ -4,10 +4,13 @@
 import { ObjectId } from 'mongodb';
 import { listings } from '../config/mongoCollections.js';
 import helpers from '../helpers.js';
+import { delistListing } from './transactions.js';
+import { removeListingFromAllFavorites } from './favorites.js';
 
 
 export const CATEGORIES = ['Textbooks', 'Electronics', 'Dorm Essentials', 'Furniture', 'Clothing', 'Other'];
 export const CONDITIONS = ['New', 'Like New', 'Good', 'Fair', 'Poor'];
+export const EDITABLE_STATUSES = ['Available', 'Pending'];
 
 const LOCAL_IMAGE_PATH = /^\/public\/(uploads|images\/seed)\/[\w-]+\.(jpg|jpeg|png|webp)$/i;
 
@@ -162,4 +165,63 @@ export async function getListingById(id) {
       .find({ sellerId: new ObjectId(sellerId) })
       .sort({ createdAt: -1 })
       .toArray();
+  }
+
+
+
+  export async function updateListing(listingId, sellerId, fields) {
+    listingId = helpers.checkId(listingId, 'listing id');
+    sellerId = helpers.checkId(sellerId, 'seller id');
+    const { clean, errors } = validateListingFields(fields);
+    if (errors.length > 0) {
+      throw errors.join(' ');
+    }
+  
+    const listingCollection = await listings();
+    //owner check and status lock are part of the filter, so the update is atomic
+    const result = await listingCollection.updateOne(
+      {
+        _id: new ObjectId(listingId),
+        sellerId: new ObjectId(sellerId),
+        status: { $in: EDITABLE_STATUSES }
+      },
+      { $set: { ...clean, updatedAt: new Date() } }
+    );
+  
+    if (result.matchedCount === 0) {
+      //nothing matched,find out why, to give a clear error
+      const listing = await getListingById(listingId); // throws if not found
+      if (listing.sellerId.toString() !== sellerId) {
+        throw 'Error: You can only edit your own listings';
+      }
+      throw `Error: A ${listing.status} listing cannot be edited`;
+    }
+  
+    return await getListingById(listingId);
+  }
+  
+
+
+
+  export async function deleteListing(listingId, sellerId) {
+    listingId = helpers.checkId(listingId, 'listing id');
+    sellerId = helpers.checkId(sellerId, 'seller id');
+  
+    const listing = await getListingById(listingId); 
+    if (listing.sellerId.toString() !== sellerId) {
+      throw 'Error: You can only delete your own listings';
+    }
+    if (listing.status === 'Sold') {
+      throw 'Error: Sold listings cannot be deleted';
+    }
+    if (listing.status === 'Canceled') {
+      throw 'Error: This listing has already been deleted';
+    }
+  
+    //part C sets status to Canceled and cancel pending requests/the active reservation
+    await delistListing(listingId, sellerId);
+    //part D removes the listing from every user's favorites
+    await removeListingFromAllFavorites(listingId);
+  
+    return { listingId, deleted: true };
   }
