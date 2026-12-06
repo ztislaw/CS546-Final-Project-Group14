@@ -372,7 +372,18 @@ Listing card markup (shared by B's pages and D's home pages):
 
 
 
+.status-group{
+    margin-bottom: 32px;
+}
 
+
+
+.listing-card-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
 
 
 /*small screens*/
