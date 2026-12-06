@@ -1,0 +1,51 @@
+
+
+<article class="listing-detail" data-listing-id="{{listing._id}}">
+    <div class="listing-detail-grid">
+
+        <img class="listing-detail-image" src="{{listing.imageUrl}}" alt="{{listing.title}}" />
+
+        <div>
+            <h1>{{listing.title}}</h1>
+
+            <p class="listing-price">${{listing.price}}</p>
+            <p class="listing-meta">{{listing.category}} · {{listing.condition}} · Posted {{listing.postedDate}}</p>
+            <p class="listing-meta">Status: <span class="status-badge">{{listing.status}}</span></p>
+
+            {{#if statusNote}}
+
+                <p class="status-note">{{statusNote}}</p>
+            {{/if}}
+
+            <h2>Description</h2>
+
+            <p class="listing-description">{{listing.description}}</p>
+
+            {{#if isOwner}}
+                <div class="form-actions">
+                    {{#if canEdit}}
+
+                        <a class="btn" href="/listings/{{listing._id}}/edit">Edit Listing</a>
+                    {{/if}}
+                    
+                    <a class="btn btn-secondary" href="/listings/my">Back to My Listings</a>
+                </div>
+                {{#unless canEdit}}
+                    <p class="form-hint">Reserved and sold listings cannot be edited.</p>
+                {{/unless}}
+            {{/if}}
+        </div>
+    </div>
+
+    {{!-- part a: seller info. Switch to {{> sellerRating}} once A has a function that returns the seller's email and rating --}}
+    <section class="detail-section">
+        <h2>Seller</h2>
+        <p><a href="/sellers/{{seller._id}}">View seller profile and reviews</a></p>
+    </section>
+
+    {{!-- part c: request panel. Shows up by itself once views/partials/requestPanel.handlebars exists --}}
+    {{#> requestPanel}}{{/requestPanel}}
+
+    {{!-- part d: favorite and message buttons. Shows up by itself once views/partials/interactionPanel.handlebars exists --}}
+    {{#> interactionPanel}}{{/interactionPanel}}
+</article>
