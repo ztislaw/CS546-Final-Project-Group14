@@ -10,12 +10,12 @@
     function authEmailVal(email) {
         if (email === undefined || email === null || typeof email !== "string" || email.trim().length === 0) {
             throw AuthErr("email must be supplied and a string");
-        } 
+        }
         email = email.toLowerCase().trim()
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) throw AuthErr("You must input an email")
         const domain = email.split('@')[1];
-        if (domain !== "stevens.edu") throw AuthErr("email must be part of the Stevens domain");   
+        if (domain !== "stevens.edu") throw AuthErr("email must be part of the Stevens domain");
         return email
     }
 
@@ -47,8 +47,17 @@
         }
     }
 
+    function clearStatus() {
+        const statusEl = document.getElementById('status-message')
+        if (statusEl) {
+            statusEl.textContent = '';
+            statusEl.hidden = true;
+        }
+    }
+
     const registerForm = document.getElementById("register-form")
     const signinForm = document.getElementById("login-form")
+    const resendForm = document.getElementById("resend-form")
 
     if (registerForm) {
         registerForm.addEventListener("submit", (event) => {
@@ -79,6 +88,21 @@
 
                 authEmailVal(email);
                 authLoginVal(password);
+            } catch (e) {
+                event.preventDefault();
+                showError(e.message);
+            }
+        })
+    }
+
+    if (resendForm) {
+        resendForm.addEventListener("submit", (event) => {
+            clearError();
+            clearStatus();
+            try {
+                const email = document.getElementById('email').value;
+
+                authEmailVal(email);
             } catch (e) {
                 event.preventDefault();
                 showError(e.message);
