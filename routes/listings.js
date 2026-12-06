@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireLogin, requireVerified } from '../middleware.js';
-import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller, deleteListing} from '../data/listings.js';
+import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller, deleteListing,getListingById} from '../data/listings.js';
 
 const router = Router();
 
@@ -134,7 +134,7 @@ router
 
         return res.status(500).json({ error: 'Something went wrong. Please try again.' });
       }
-      
+
       return res.status(status).json({ error: e });
     }
 
