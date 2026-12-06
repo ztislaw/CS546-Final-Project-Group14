@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireLogin, requireVerified } from '../middleware.js';
-import {CATEGORIES, CONDITIONS, validateListingFields, createListing} from '../data/listings.js';
+import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller} from '../data/listings.js';
 
 const router = Router();
 
@@ -68,7 +68,7 @@ router
   });
 
 
-  
+
 
 
 router.route('/my').get(requireLogin, requireVerified, async (req, res) => {
