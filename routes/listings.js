@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireLogin, requireVerified } from '../middleware.js';
-import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller, deleteListing,getListingById} from '../data/listings.js';
+import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller, deleteListing,getListingById, updateListing} from '../data/listings.js';
 
 const router = Router();
 
@@ -78,6 +78,17 @@ const errorStatus = (e) => {
 };
 
 
+//shows the error page with the right status code
+const renderError = (res, e) => {
+  const status = errorStatus(e);
+  if (status === 500) {
+    return res.status(500).render('error', { title: 'Error', error: 'Something went wrong. Please try again.' });
+  }
+
+  return res.status(status).render('error', { title: 'Error', error: e });
+};
+
+
 //statuses shown on "My Listings", in this order (Canceled = deleted, so its hidden)
 const MY_LISTING_STATUSES = ['Available', 'Pending', 'Reserved', 'Sold'];
 
@@ -148,6 +159,7 @@ router
         listing: {
           _id: listing._id.toString(),
           title: listing.title,
+
           description: listing.description,
           price: listing.price.toFixed(2),
           category: listing.category,
@@ -155,52 +167,104 @@ router
           imageUrl: listing.imageUrl,
           status: listing.status,
           postedDate: listing.createdAt.toDateString()
+
         },
         statusNote: STATUS_NOTES[listing.status],
         isOwner: isOwner,
+
         canEdit: isOwner && EDITABLE_STATUSES.includes(listing.status),
         seller: { _id: sellerId }
       });
     } catch (e) {
       const status = errorStatus(e);
       if (status === 500) {
+
         return res.status(500).render('error', { title: 'Error', error: 'Something went wrong. Please try again.' });
       }
       if (status === 404) {
         return res.status(404).render('error', { title: 'Listing Not Found', error: e });
+
       }
       return res.status(status).render('error', { title: 'Error', error: e });
+
     }
   })
   .delete(requireLogin, requireVerified, async (req, res) => {
-    
     try {
       const result = await deleteListing(req.params.id, req.session.user._id);
+
       return res.json(result);
     } catch (e) {
+
       const status = errorStatus(e);
       if (status === 500) {
 
         return res.status(500).json({ error: 'Something went wrong. Please try again.' });
       }
-
       return res.status(status).json({ error: e });
     }
-
-
   });
+
+
+
 
 
 
 router
   .route('/:id/edit')
   .get(requireLogin, requireVerified, async (req, res) => {
-    // check seller ownership & status, render edit listing page
-    return res.status(501).send('GET /listings/:id/edit not implemented yet');
+    try {
+      const listing = await getListingById(req.params.id);
+      
+      if (listing.sellerId.toString() !== req.session.user._id) {
+
+        return res.status(403).render('error', { title: 'Error', error: 'Error: You can only edit your own listings' });
+      }
+      if (!EDITABLE_STATUSES.includes(listing.status)) {
+        return res.status(400).render('error', { title: 'Error', error: `Error: A ${listing.status} listing cannot be edited` });
+
+      }
+
+      //fill the form with what is saved now
+      const values = {
+        title: listing.title,
+        description: listing.description,
+        price: listing.price,
+        category: listing.category,
+
+        condition: listing.condition,
+        imageUrl: listing.imageUrl
+      };
+      const data = formData('Edit Listing', values, []);
+      data.action = `/listings/${listing._id}/edit`;
+
+      return res.render('editListing', data);
+    } catch (e) {
+
+      return renderError(res, e);
+
+    }
   })
   .post(requireLogin, requireVerified, async (req, res) => {
-    // block edits if Reserved/Sold, validate fields, update listing
-    return res.status(501).send('POST /listings/:id/edit not implemented yet');
+    const fields = getFormFields(req.body);
+
+    const { errors } = validateListingFields(fields);
+    if (errors.length > 0) {
+      const data = formData('Edit Listing', fields, errors);
+
+      data.action = `/listings/${req.params.id}/edit`;
+      return res.status(400).render('editListing', data);
+
+    }
+
+    try {
+      const updated = await updateListing(req.params.id, req.session.user._id, fields);
+      return res.redirect(`/listings/${updated._id}`);
+    } catch (e) {
+
+      return renderError(res, e);
+
+    }
   });
 
 export default router;
