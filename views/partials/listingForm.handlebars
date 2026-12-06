@@ -49,6 +49,18 @@
 
     </div>
 
+    
+
+    <div class="form-group">
+        <label for="condition">Condition</label>
+        <select id="condition" name="condition" required>
+            <option value="">Choose a condition</option>
+            {{#each conditionOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+            {{/each}}
+        </select>
+    </div>
+
 
 
     <div class="form-group">
