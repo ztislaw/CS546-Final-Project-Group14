@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireLogin, requireVerified } from '../middleware.js';
-import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller} from '../data/listings.js';
+import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller, deleteListing} from '../data/listings.js';
 
 const router = Router();
 
@@ -69,12 +69,53 @@ router
 
 
 
+//picks an http status code for an error thrown by data layer
+const errorStatus = (e) => {
+  if (typeof e !== 'string') return 500; 
+  if (e.includes('not found')) return 404;
+  if (e.includes('own listings')) return 403;
+  return 400;
+};
 
 
-router.route('/my').get(requireLogin, requireVerified, async (req, res) => {
-  // render seller's "My Listings" dashboard grouped by status
-  return res.status(501).send('GET /listings/my not implemented yet');
+//statuses shown on "My Listings", in this order (Canceled = deleted, so its hidden)
+const MY_LISTING_STATUSES = ['Available', 'Pending', 'Reserved', 'Sold'];
+
+//turns a listing from the DB into what a card on the page needs
+const toCard = (listing) =>{
+  return {
+    _id:listing._id.toString(),
+    title: listing.title,
+    price: listing.price.toFixed(2),
+    category: listing.category,
+    condition: listing.condition,
+    imageUrl: listing.imageUrl,
+    canEdit: EDITABLE_STATUSES.includes(listing.status),
+    canDelete: listing.status !== 'Sold' && listing.status !== 'Canceled'
+  };
+}
+
+router.route('/my').get(requireLogin, requireVerified, async(req,res) =>{
+  try{
+    const myListings = await getListingsBySeller(req.session.user._id);
+
+    const groups=[];
+    let total =0;
+    for(const status of MY_LISTING_STATUSES){
+      const inTHisStatus = myListings.filter((listing)=> listing.status === status);
+      groups.push({status: status, listings: inTHisStatus.map(toCard)});
+      total += inTHisStatus.length;
+    }
+    return res.render('myListings',{title: 'My Listings', groups: groups, total: total, pageJs: 'my_listings.js'});
+
+
+  }catch(e){
+    return res.status(500).render('error',{title:'Error', error: String(e)});
+  }
 });
+
+
+
 
 router
   .route('/:id')
@@ -83,9 +124,24 @@ router
     return res.status(501).send('GET /listings/:id not implemented yet');
   })
   .delete(requireLogin, requireVerified, async (req, res) => {
-    // soft-delete listing, call C's delistListing() and D's removeListingFromAllFavorites()
-    return res.status(501).json({ error: 'DELETE /listings/:id not implemented yet' });
+    
+    try {
+      const result = await deleteListing(req.params.id, req.session.user._id);
+      return res.json(result);
+    } catch (e) {
+      const status = errorStatus(e);
+      if (status === 500) {
+
+        return res.status(500).json({ error: 'Something went wrong. Please try again.' });
+      }
+      
+      return res.status(status).json({ error: e });
+    }
+
+
   });
+
+
 
 router
   .route('/:id/edit')
