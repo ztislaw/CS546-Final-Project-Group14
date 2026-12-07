@@ -224,6 +224,18 @@ textarea {
 }
 
 
+
+.image-preview {
+    display: block;
+    max-height: 240px;
+    margin-top: 10px;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+}
+
+
+
+
 .form-actions {
     display: flex;
     gap: 12px;
@@ -441,7 +453,7 @@ Listing card markup (shared by B's pages and D's home pages):
         grid-template-columns: 1fr;
         }
 
-        
+
 }
 
 @media(max-width:500px){
