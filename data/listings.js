@@ -33,10 +33,15 @@ const checkText = (value, name, min, max) => {
 export const checkTitle =(title) =>{
     return checkText(title, 'Title', 3, 100);
 }
+
+
+
 export const checkDescription = (desc) => {
     return checkText(desc, 'Description', 10, 1000);
 
 }
+
+
 
 
 export const checkPrice = (price) => {
@@ -58,6 +63,8 @@ export const checkPrice = (price) => {
   };
   
 
+
+
   export const checkCategory = (category) => {
     if (typeof category !== 'string' || !CATEGORIES.includes(category.trim())){
         throw 'please choose a valid category.';
@@ -74,8 +81,18 @@ export const checkPrice = (price) => {
     return condition.trim();
   };
   
+
+
+
   export const checkImageUrl = (imageUrl) => {
+
+    if (typeof imageUrl !== 'string' || imageUrl.trim() === '') {
+      throw 'Please upload a photo or paste an image link.';
+      
+    }
+
     imageUrl = checkText(imageUrl, 'Image URL', 1, 2048);
+
     if (LOCAL_IMAGE_PATH.test(imageUrl)) return imageUrl;
     let parsed;
     try {

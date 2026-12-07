@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireLogin, requireVerified } from '../middleware.js';
+import { handleUpload } from '../upload.js';
 import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller, deleteListing,getListingById, updateListing} from '../data/listings.js';
 
 const router = Router();
@@ -47,10 +48,17 @@ router
   .get(requireLogin, requireVerified, async (req, res) => {
     return res.render('createListing', formData('Create Listing', {}, []));
   })
-  .post(requireLogin, requireVerified, async (req, res) => {
+  .post(requireLogin, requireVerified, handleUpload, async (req, res) => {
     const fields = getFormFields(req.body);
+    //an uploaded photo takes the place of the image link
+    if (req.file) {
+      fields.imageUrl = `/public/uploads/${req.file.filename}`;
+    }
 
     const { errors } = validateListingFields(fields);
+    if (req.uploadError) {
+      errors.push(req.uploadError);
+    }
     if (errors.length > 0) {
       return res
         .status(400)
@@ -164,6 +172,7 @@ router
           price: listing.price.toFixed(2),
           category: listing.category,
           condition: listing.condition,
+          
           imageUrl: listing.imageUrl,
           status: listing.status,
           postedDate: listing.createdAt.toDateString()
@@ -215,7 +224,7 @@ router
   .get(requireLogin, requireVerified, async (req, res) => {
     try {
       const listing = await getListingById(req.params.id);
-      
+
       if (listing.sellerId.toString() !== req.session.user._id) {
 
         return res.status(403).render('error', { title: 'Error', error: 'Error: You can only edit your own listings' });
@@ -245,14 +254,23 @@ router
 
     }
   })
-  .post(requireLogin, requireVerified, async (req, res) => {
+  .post(requireLogin, requireVerified, handleUpload, async (req, res) => {
     const fields = getFormFields(req.body);
+    //an uploaded photo takes the place of the image link
+    if (req.file) {
+      fields.imageUrl = `/public/uploads/${req.file.filename}`;
+    }
 
     const { errors } = validateListingFields(fields);
+    if (req.uploadError) {
+
+      errors.push(req.uploadError);
+    }
     if (errors.length > 0) {
       const data = formData('Edit Listing', fields, errors);
 
       data.action = `/listings/${req.params.id}/edit`;
+
       return res.status(400).render('editListing', data);
 
     }

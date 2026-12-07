@@ -12,7 +12,7 @@
 
 
 
-<form id="listing-form" method="POST" action="{{action}}">
+<form id="listing-form" method="POST" action="{{action}}" enctype="multipart/form-data">
 
     <div class="form-group">
         <label for="title">Title</label>
@@ -64,11 +64,15 @@
 
 
     <div class="form-group">
-        <label for="imageUrl">Image URL</label>
+        <label for="imageUrl">Image Link</label>
         <input type="text" id="imageUrl" name="imageUrl" value="{{values.imageUrl}}" />
+        <p class="form-hint">Paste a link starting with http:// or https://, or upload a photo below.</p>
+    </div>
 
-
-        <p class="form-hint">A link to a photo of your item, starting with http:// or https://</p>
+    <div class="form-group">
+        <label for="image">Upload a Photo</label>
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" />
+        <p class="form-hint">JPG, PNG or WEBP, up to 5 MB. An uploaded photo replaces the link above.</p>
     </div>
 
 
