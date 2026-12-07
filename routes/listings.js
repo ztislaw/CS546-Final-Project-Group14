@@ -23,7 +23,7 @@ const formData = (title, values, errors) => {
     errors: errors,
     categoryOptions: makeOptions(CATEGORIES, values.category),
     conditionOptions: makeOptions(CONDITIONS, values.condition),
-    
+
     pageJs: 'listing_form.js'
   };
 };
@@ -81,11 +81,22 @@ router
 
 //picks an http status code for an error thrown by data layer
 const errorStatus = (e) => {
+  if (e instanceof Error && e.status) return e.status;
+  
   if (typeof e !== 'string') return 500; 
   if (e.includes('not found')) return 404;
   if (e.includes('own listings')) return 403;
   return 400;
 };
+
+
+
+//gets the text to show, for both kinds of errors
+const errorMessage = (e) => {
+  if (typeof e === 'string') return e;
+  return e.message;
+};
+
 
 
 //shows the error page with the right status code
@@ -95,7 +106,7 @@ const renderError = (res, e) => {
     return res.status(500).render('error', { title: 'Error', error: 'Something went wrong. Please try again.' });
   }
 
-  return res.status(status).render('error', { title: 'Error', error: e });
+  return res.status(status).render('error', { title: 'Error', error: errorMessage(e) });
 };
 
 
@@ -193,10 +204,10 @@ router
         return res.status(500).render('error', { title: 'Error', error: 'Something went wrong. Please try again.' });
       }
       if (status === 404) {
-        return res.status(404).render('error', { title: 'Listing Not Found', error: e });
+        return res.status(404).render('error', { title: 'Listing Not Found', error: errorMessage(e) });
 
       }
-      return res.status(status).render('error', { title: 'Error', error: e });
+      return res.status(status).render('error', { title: 'Error', error: errorMessage(e) });
 
     }
   })
@@ -212,7 +223,7 @@ router
 
         return res.status(500).json({ error: 'Something went wrong. Please try again.' });
       }
-      return res.status(status).json({ error: e });
+      return res.status(status).json({ error: errorMessage(e) });
     }
   });
 
