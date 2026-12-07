@@ -22,7 +22,9 @@ const formData = (title, values, errors) => {
     values: values,
     errors: errors,
     categoryOptions: makeOptions(CATEGORIES, values.category),
-    conditionOptions: makeOptions(CONDITIONS, values.condition)
+    conditionOptions: makeOptions(CONDITIONS, values.condition),
+    
+    pageJs: 'listing_form.js'
   };
 };
 
@@ -172,7 +174,7 @@ router
           price: listing.price.toFixed(2),
           category: listing.category,
           condition: listing.condition,
-          
+
           imageUrl: listing.imageUrl,
           status: listing.status,
           postedDate: listing.createdAt.toDateString()
