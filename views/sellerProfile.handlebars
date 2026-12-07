@@ -49,7 +49,7 @@
     {{#if reviews.length}}
       <ul id="reviews-list">
         {{#each reviews}}
-          <li class="review-card" data-review-id="{{_id}}">
+          <li class="review-card" data-review-id="{{_id}}" data-rating="{{rating}}">
             <p class="review-rating">Rating: {{rating}} / 5</p>
             <p class="review-text">{{text}}</p>
             <p class="review-meta">Posted: {{createdAt}}</p>
