@@ -1,7 +1,15 @@
 {
   "name": "stevens_marketplace",
   "version": "1.0.0",
-  "description": "",
+  "description": "The code base of final project",
+  "homepage": "https://github.com/ztislaw/CS546-Final-Project-Group14#readme",
+  "bugs": {
+    "url": "https://github.com/ztislaw/CS546-Final-Project-Group14/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ztislaw/CS546-Final-Project-Group14.git"
+  },
   "license": "ISC",
   "author": "Naima Sana | Ayush Kakkar | Steven Tejada | Zhoutian Han",
   "type": "module",
