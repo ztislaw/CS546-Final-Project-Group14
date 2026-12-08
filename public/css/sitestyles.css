@@ -255,6 +255,13 @@ textarea {
 
 }
 
+
+/*room for the bullets when the error box is a list*/
+ul.error {
+    padding-left: 32px;
+}
+
+
 .success{
     color: darkgreen;
     background-color: honeydew;
@@ -395,6 +402,15 @@ Listing card markup (shared by B's pages and D's home pages):
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
+}
+
+
+
+/*smaller buttons so View, Edit and Delete fit on one line*/
+.listing-card-actions .btn,
+.listing-card-actions button {
+    padding: 6px 12px;
+    font-size: 14px;
 }
 
 
