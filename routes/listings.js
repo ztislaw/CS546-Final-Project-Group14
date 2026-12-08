@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireLogin, requireVerified } from '../middleware.js';
 import { handleUpload } from '../upload.js';
 import {CATEGORIES, CONDITIONS, EDITABLE_STATUSES, validateListingFields, createListing, getListingsBySeller, deleteListing,getListingById, updateListing} from '../data/listings.js';
+import { getReviewsBySellerId } from '../data/reviews.js';
 
 const router = Router();
 
@@ -82,7 +83,7 @@ router
 //picks an http status code for an error thrown by data layer
 const errorStatus = (e) => {
   if (e instanceof Error && e.status) return e.status;
-  
+
   if (typeof e !== 'string') return 500; 
   if (e.includes('not found')) return 404;
   if (e.includes('own listings')) return 403;
@@ -175,6 +176,16 @@ router
       const sellerId = listing.sellerId.toString();
       const isOwner = Boolean(req.session.user) && req.session.user._id === sellerId;
 
+
+
+      //seller email and rating for A's sellerRating partial，if the lookup fails, the page still shows a plain seller link
+      let sellerInfo = null;
+      try {
+        sellerInfo = await getReviewsBySellerId(sellerId);
+      } catch (e) {
+        sellerInfo = null;
+      }
+
       return res.render('listingDetail', {
         title: listing.title,
         listing: {
@@ -195,7 +206,13 @@ router
         isOwner: isOwner,
 
         canEdit: isOwner && EDITABLE_STATUSES.includes(listing.status),
-        seller: { _id: sellerId }
+
+        seller: sellerInfo ? sellerInfo.seller : { _id: sellerId },
+        sellerFound: sellerInfo !== null,
+        sellerAverageRating: sellerInfo ? sellerInfo.averageRating : 0,
+        sellerReviewCount: sellerInfo ? sellerInfo.reviewCount : 0
+
+
       });
     } catch (e) {
       const status = errorStatus(e);
