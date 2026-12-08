@@ -1,0 +1,86 @@
+
+
+
+<ul id="form-errors" class="error" {{#unless errors.length}}hidden{{/unless}}>
+    {{#each errors}}
+        <li>{{this}}</li>
+    {{/each}}
+
+
+</ul>
+
+
+
+
+<form id="listing-form" method="POST" action="{{action}}" enctype="multipart/form-data" novalidate>
+
+    <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" value="{{values.title}}" minlength="3" maxlength="100" required />
+    </div>
+
+    <div class="form-group">
+        <label for="description">Description</label>
+
+        <textarea id="description" name="description" rows="5" minlength="10" maxlength="1000" required>{{values.description}}</textarea>
+    </div>
+
+
+    <div class="form-group">
+
+        <label for="price">Price ($)</label>
+
+        <input type="number" id="price" name="price" value="{{values.price}}" min="0.01" max="10000" step="0.01" required />
+
+    </div>
+
+    <div class="form-group">
+        <label for="category">Category</label>
+
+
+        
+        <select id="category" name="category" required>
+            <option value="">Choose a category</option>
+            {{#each categoryOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+
+            {{/each}}
+        </select>
+
+    </div>
+
+    
+
+    <div class="form-group">
+        <label for="condition">Condition</label>
+        <select id="condition" name="condition" required>
+            <option value="">Choose a condition</option>
+            {{#each conditionOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>
+            {{/each}}
+        </select>
+    </div>
+
+
+
+    <div class="form-group">
+        <label for="imageUrl">Image Link</label>
+        <input type="text" id="imageUrl" name="imageUrl" value="{{values.imageUrl}}" />
+        <p class="form-hint">Paste a link starting with http:// or https://, or upload a photo below.</p>
+    </div>
+
+    <div class="form-group">
+        <label for="image">Upload a Photo</label>
+        <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" />
+        <p class="form-hint">JPG, PNG or WEBP, up to 5 MB. An uploaded photo replaces the link above.</p>
+    </div>
+
+
+    <div class="form-actions">
+        <button type="submit">{{submitText}}</button>
+        <a class="btn btn-secondary" href="/listings/my">Cancel</a>
+    </div>
+
+
+
+</form>

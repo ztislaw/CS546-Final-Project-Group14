@@ -1,0 +1,496 @@
+
+*{
+    box-sizing: border-box;
+}
+
+
+[hidden]{
+    display: none !important; 
+}
+
+body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    color:black;
+    background-color: whitesmoke;
+}
+
+h1{
+    font-size: 28px;
+    margin: 0 0 16px;
+}
+
+h2{
+    font-size: 22px;
+    margin: 0 0 16px;
+}
+
+
+h3{
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+a{
+    color:firebrick;
+}
+
+a:hover{
+    color:darkred;
+}
+
+img{
+    max-width: 100%;
+}
+
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus{
+    outline: 3px solid firebrick;
+    outline-offset: 2px;
+}
+
+
+
+/*header main footer*/
+header{
+    background-color: firebrick;
+}
+
+header nav{
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+
+header nav a{
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}   
+
+
+header nav a:hover{
+    color: white;
+    text-decoration: underline;
+}
+
+header nav a:focus{
+    outline-color: white;
+}
+
+
+.verification-banner{
+    background-color: cornsilk;
+    padding: 8px 16px;
+    text-align: center;
+}
+
+
+main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    min-height: 70vh;
+}
+
+footer {
+    border-top: 1px solid lightgray;
+    color: dimgray;
+    padding: 16px;
+    text-align: center;
+}
+
+
+
+
+.page-header{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+
+
+
+
+/*buttons*/
+button,
+.btn{
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid firebrick;
+    border-radius: 6px;
+    background-color: firebrick;
+    color:white;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+
+button:hover,
+.btn:hover{
+    background-color: darkred;
+    color: white;
+}
+
+
+button:disabled{
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+
+
+
+.btn-secondary{
+    background-color: white;
+    color: firebrick;
+}
+
+
+.btn-secondary:hover{
+    background-color:lavenderblush;
+    color: darkred;
+}
+
+
+.btn-danger {
+    background-color: darkred;
+    border-color: darkred;
+
+}
+
+
+
+.btn-danger:hover {
+    
+    background-color: maroon;
+}
+
+
+
+
+/*forms*/
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+
+label {
+    display: block;
+    font-weight: bold;
+
+    margin-bottom: 4px;
+}
+
+
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid gray;
+    border-radius: 6px;
+    background-color: white;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+  /* client-side JS adds this class to a field that failed validation*/
+.input-error {
+    border-color: darkred;
+}
+
+.form-hint {
+    color: dimgray;
+    font-size: 14px;
+}
+
+
+
+.image-preview {
+    display: block;
+    max-height: 240px;
+    margin-top: 10px;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+}
+
+
+
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+
+
+/*Messages*/
+
+.error{
+    color: darkred;
+    background-color: mistyrose;
+    border: 1px solid darkred;
+    border-radius: 6px;
+    padding: 10px 14px;
+
+}
+
+
+/*room for the bullets when the error box is a list*/
+ul.error {
+    padding-left: 32px;
+}
+
+
+.success{
+    color: darkgreen;
+    background-color: honeydew;
+    border: 1px solid darkgreen;
+    border-radius: 6px;
+    padding: 10px 14px;
+}
+
+
+
+.empty-state{
+    color:dimgray;
+    text-align: center;
+    padding: 32px 16px;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+}
+
+
+.error-page{
+    text-align:center;
+    padding: 48px 16px;
+
+}
+
+
+
+
+
+
+
+
+
+
+/*  cards */
+.card{
+    background-color: white;
+    border: 1px solid lightgray;
+    border-radius:8px;
+    padding: 20px;
+
+
+}
+
+
+
+/*
+Listing card markup (shared by B's pages and D's home pages):
+<ul class="listing-grid">
+    <li class="listing-card">
+        <img src="..." alt="...">
+        <div class="listing-card-body">
+            <h2 class="listing-card-title"><a href="/listings/ID">Title</a></h2>
+            <p class="listing-price">$45</p>
+            <p class="listing-meta">Textbooks · Good</p>
+        </div>
+    </li>
+</ul>
+*/
+
+
+
+.listing-grid{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 16px;
+}
+
+.listing-card{
+    background-color: white;
+    border: 1px solid lightgray;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+
+
+.listing-card img{
+    width: 100%;
+    height: 180px;
+    display: block;
+    object-fit: cover;
+
+}
+
+
+.listing-card-body{
+    padding: 12px 14px;
+}
+
+
+.listing-card-title {
+    font-size: 16px;
+    margin: 0 0 6px;
+}
+
+
+.listing-card-title a{
+    color:black;
+    text-decoration:none;
+}
+
+.listing-card-title a:hover{
+    text-decoration:underline;
+}
+
+
+.listing-price{
+    color: firebrick;
+    font-size: 18px;
+    font-weight:bold;
+    margin: 0;
+}
+
+
+
+
+.listing-meta{
+    color: dimgray;
+    font-size: 14px;
+    margin: 4px 0 0;
+}
+
+
+
+
+.status-group{
+    margin-bottom: 32px;
+}
+
+
+
+.listing-card-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+
+
+/*smaller buttons so View, Edit and Delete fit on one line*/
+.listing-card-actions .btn,
+.listing-card-actions button {
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+
+
+/*listing detail page*/
+.listing-detail-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    gap: 24px;
+
+    margin-bottom: 24px;
+}
+
+
+
+.listing-detail-image{
+    width: 100%;
+    max-height: 420px;
+
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+
+.listing-description{
+    white-space: pre-line;
+}
+
+.status-note{
+    background-color: cornsilk;
+    border: 1px solid goldenrod;
+    border-radius: 6px;
+
+    padding: 10px 14px;
+
+}
+
+
+
+.detail-section{
+    border-top: 1px solid lightgray;
+    padding-top: 16px;
+    margin-bottom: 24px;
+}
+
+
+/*small screens*/
+
+@media (max-width: 900px){
+    .listing-grid{
+        grid-template-columns: repeat(2,1fr);
+        }
+    
+    .listing-detail-grid{
+        grid-template-columns: 1fr;
+        }
+
+
+}
+
+@media(max-width:500px){
+    .listing-grid{
+        grid-template-columns: 1fr;
+    }
+
+    h1{
+        font-size: 24px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
