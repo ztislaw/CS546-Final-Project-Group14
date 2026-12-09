@@ -239,6 +239,16 @@ export async function getListingById(id) {
     await delistListing(listingId, sellerId);
     //part D removes the listing from every user's favorites
     await removeListingFromAllFavorites(listingId);
+
+
+
+    const listingCollection = await listings();
+    await listingCollection.updateOne(
+      { _id: new ObjectId(listingId), status: { $ne: 'Sold' } },
+      { $set: { status: 'Canceled', updatedAt: new Date() } }
+    );
+
   
     return { listingId, deleted: true };
+
   }
