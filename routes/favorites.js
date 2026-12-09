@@ -1,22 +1,17 @@
 import { Router } from 'express';
 import { requireLogin, requireVerified } from '../middleware.js';
-
+import { getFavorites, setFavorite } from '../data/favorites.js';
 const router = Router();
-
-router.route('/').get(requireLogin, requireVerified, async (req, res) => {
-  // render user's favorites page with current listing statuses
-  return res.status(501).send('GET /favorites not implemented yet');
+router.use(requireLogin, requireVerified);
+router.get('/', async (req, res) => {
+  try {
+    const listings = await getFavorites(req.session.user._id);
+    if (req.accepts(['html', 'json']) === 'json') return res.json({ listings });
+    return res.render('favorites', { title: 'My favorites', listings });
+  } catch (e) { return res.status(e.status || 500).json({ error: e.status ? e.message : 'Unable to load favorites.' }); }
 });
-
-router
-  .route('/:listingId')
-  .post(requireLogin, requireVerified, async (req, res) => {
-    // add listing to user's favorites
-    return res.status(501).json({ error: 'POST /favorites/:listingId not implemented yet' });
-  })
-  .delete(requireLogin, requireVerified, async (req, res) => {
-    // remove listing from user's favorites
-    return res.status(501).json({ error: 'DELETE /favorites/:listingId not implemented yet' });
-  });
-
+for (const method of ['post', 'delete']) router[method]('/:listingId', async (req, res) => {
+  try { return res.json(await setFavorite(req.session.user._id, req.params.listingId, method === 'post')); }
+  catch (e) { return res.status(e.status || 500).json({ error: e.status ? e.message : 'Unable to update favorite.' }); }
+});
 export default router;

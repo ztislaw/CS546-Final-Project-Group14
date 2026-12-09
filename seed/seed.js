@@ -4,7 +4,7 @@ import { dbConnection, closeConnection } from '../config/mongoConnection.js';
 import { seedUsers } from './users.seed.js';
 import { seedListings } from './listings.seed.js';
 // import { seedTransactions } from './transactions.seed.js';
-// import { seedInteractions } from './interactions.seed.js';
+import { seedInteractions } from './interactions.seed.js';
 // import { seedReviews } from './reviews.seed.js';
 
 const main = async () => {
@@ -22,7 +22,7 @@ const main = async () => {
     // const seededTransactions = await seedTransactions(seededUsers, seededListings);
 
     // 4. D — Favorites & Conversations (needs user IDs and listing IDs)
-    // await seedInteractions(seededUsers, seededListings);
+    await seedInteractions(seededUsers, seededListings);
 
     // 5. A — Reviews (needs buyer/seller IDs and Completed transaction IDs)
     // await seedReviews(seededUsers, seededTransactions);
