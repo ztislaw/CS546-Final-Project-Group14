@@ -1,0 +1,3 @@
+<h1>Conversation about {{thread.listingTitle}}</h1><a href="/listings/{{thread.listingId}}">View listing</a>
+<div data-message-list role="log" aria-live="polite">{{#each thread.messages}}<p><strong>{{senderId}}</strong> <time>{{date}}</time><br><span class="part-d-message">{{text}}</span></p>{{/each}}</div>
+<form data-message-form data-thread-id="{{thread._id}}"><label>Message <textarea name="text" required maxlength="1000" rows="4"></textarea></label><button type="submit">Send</button><p aria-live="polite" data-message-error></p></form>

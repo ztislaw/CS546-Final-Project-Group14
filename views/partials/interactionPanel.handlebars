@@ -1,0 +1,11 @@
+<section data-interactions data-listing-id="{{listing._id}}" data-status="{{listing.status}}">
+  <h2>Save or contact seller</h2>
+  {{#if verified}}
+    <button type="button" data-favorite aria-pressed="false" disabled>Loading favorite…</button>
+    {{#unless isOwner}}<button type="button" data-message-seller>Message seller / open conversation</button>{{/unless}}
+  {{else}}
+    <p>Log in with a verified Stevens account to save items or message sellers.</p>
+  {{/if}}
+  <p aria-live="polite" data-interaction-error></p>
+</section>
+{{> partDHistory}}
