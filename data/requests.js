@@ -1,8 +1,6 @@
 import { ObjectId } from "mongodb";
-import { listings } from "../config/mongoCollections.js";
+import { listings, transactions } from "../config/mongoCollections.js";
 import helpers from '../helpers.js';
-import { request } from "express";
-import { updateListing } from "./listings.js";
 
 const checkText = (value, name, max) => { 
     if (typeof value !== 'string') {
@@ -191,6 +189,7 @@ export async function withdrawRequest(requestId, buyerId) {
     return request; 
 }
 
+// Used to allow a seller to reject a pending request
 export async function rejectRequest(requestId, sellerId, rejectReason) {
     requestId = helpers.checkId(requestId, 'request id');
     sellerId = helpers.checkId(sellerId, 'seller id');
@@ -273,6 +272,176 @@ export async function rejectRequest(requestId, sellerId, rejectReason) {
 
     return request;
 
+}
+
+// Used to allow a seller to accept a pending purchase request 
+export async function acceptRequest(requestId, sellerId) {
+    requestId = helpers.checkId(requestId, 'request id');
+    sellerId = helpers.checkId(sellerId, 'seller id');
+
+    const listingCollection = await listings();
+    const transactionCollection = await transactions();
+
+    // Find the listing that contains the request 
+    const listing = await listingCollection.findOne({'requests._id': new ObjectId(requestId) });
+    
+    if (!listing) {
+        throw new Error('Request not found');
+    }
+
+    if (!listing.sellerId.equals(new ObjectId(sellerId))) {
+        throw new Error('You can only accept requests on your own listings');
+    }
+
+    // Only Pending listings can have a request accepted
+    if (listing.status !== 'Pending') {
+        throw new Error('This listing cannot accept requests');
+    }
+
+    // Finds the needed request inside the requests array
+    const request = listing.requests.find((request) => request._id.equals(new ObjectId(requestId)));
+
+    // Only pending requests can be accepted
+    if (request.status !== 'Pending') {
+        throw new Error('Only pending requests can be accepted');
+    }
+
+    const now = new Date();
+    const transactionId = new ObjectId();
+
+    // Should accpet the chosen reuqest and reject all other requests.  
+    const updatedListing = await listingCollection.findOneAndUpdate(
+        {
+            _id: listing._id,
+            sellerId: new ObjectId(sellerId),
+            status: 'Pending',
+            activeTransactionId: null,
+            requests: {
+                $elemMatch: {
+                    _id: new ObjectId(requestId),
+                    status: 'Pending'
+                }
+            }
+        },
+        {
+            $set: {
+                status: 'Reserved',
+                activeTransactionId: transactionId,
+                updatedAt: now,
+
+                // Accepts the selected request
+                'requests.$[selected].status': 'Accepted',
+                'requests.$[selected].updatedAt': now,
+
+                // Rejects all other pending requests
+                'requests.$[other].status': 'Rejected',
+                'requests.$[other].rejectReason': 'Another buyer was selected',
+                'requests.$[other].updatedAt': now
+            }
+        },
+        {
+            arrayFilters: [
+                {
+                    'selected._id': new ObjectId(requestId),
+                    'selected.status': 'Pending'
+                },
+                {
+                    'other._id': { $ne: new ObjectId(requestId) },
+                    'other.status': 'Pending'
+                }
+            ],
+            returnDocument: 'after',
+            includeResultMetadata: false
+        }
+    );
+
+    // If the listing wasn't successfully reserved
+    if (!updatedListing) {
+        throw new Error('The listing has changed or another request has already been accepted.');
+    }
+    
+    // Creates a transaction for the accepted request
+    const newTransaction = {
+        _id: transactionId,
+        listingId: updatedListing._id,
+        requestId: new ObjectId(requestId),
+        buyerId: request.buyerId,
+        sellerId: updatedListing.sellerId,
+        price: updatedListing.price,
+        status: 'Reserved',
+        createdAt: now,
+        completedAt: null,
+        canceledBy: null,
+        canceledAt: null
+    };
+
+    /*
+     Inserts the new transaction into the database
+    const insertInfo = await transactionCollection.insertOne(newTransaction);
+
+    if (!insertInfo.acknowledged || !insertInfo.insertedId) {
+        throw new Error('Could not create transaction');
+    }
+
+    // Returns the newly created transaction
+    return newTransaction;
+    */ 
+
+    // We have to attempt to create the transaction, to not cause errors, for example
+    // if the insertion fails we can't have the datebase have the listing reserved without a transaction,
+    // so we will use try 
+
+    try {
+        const insertInfo = await transactionCollection.insertOne(newTransaction);
+        
+        if (!insertInfo.acknowledged || !insertInfo.insertedId) {
+            throw new Error('Could not create transaction');   
+        }
+    } catch (e) {
+        // Check if the transaction wass inserted
+        const existingTransaction = await transactionCollection.findOne({_id: transactionId});
+
+        if (existingTransaction) {
+            return existingTransaction;
+        }
+        
+        const restoredRequests = updatedListing.requests.map((request) => {
+            if (request.updatedAt.getTime() === now.getTime() && 
+            (request._id.equals(new ObjectId(requestId)) ||
+            (request.status === 'Rejected' && request.rejectReason === 'Another buyer was selected'))) {
+                request.status = 'Pending';
+                request.updatedAt = new Date();
+                delete request.rejectReason;
+            }
+            return request;
+        });
+        
+        // We have roll back if it didn't work 
+        const rollbackInfo = await listingCollection.updateOne(
+            {
+                _id: listing._id,
+                status: 'Reserved',
+                activeTransactionId: transactionId
+            },
+            {
+                $set: {
+                    status: 'Pending',
+                    activeTransactionId: null,
+                    requests: restoredRequests,
+                    updatedAt: new Date()
+                }
+            }
+        );
+
+        if (rollbackInfo.modifiedCount === 0) {
+            throw new Error('Could not restore the listing');
+        }
+
+        throw new Error('Could not create transaction. Please try again.');
+    }
+
+    // Return the newly created transaction 
+    return newTransaction;
 }
 
 
