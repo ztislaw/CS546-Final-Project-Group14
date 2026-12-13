@@ -3,6 +3,7 @@ import session from 'express-session';
 import exphbs from 'express-handlebars';
 import configRoutes from './routes/index.js';
 import { requestLogger } from './middleware.js';
+import 'dotenv/config';
 
 function exposeUserToTemplates(req, res, next) {
   const user = req.session?.user || null;
