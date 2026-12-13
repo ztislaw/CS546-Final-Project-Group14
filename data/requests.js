@@ -444,6 +444,61 @@ export async function acceptRequest(requestId, sellerId) {
     return newTransaction;
 }
 
+// Gets all purchase requests submitted by a buyer
+export async function getRequestsByBuyer(buyerId) {
+    buyerId = helpers.checkId(buyerId, 'buyer id');
+
+    const listingCollection = await listings();
+
+    // Finds listings containing requests from the buyer
+    const buyerListings = await listingCollection.find({'requests.buyerId': new ObjectId(buyerId)}).toArray();
+
+    const buyerRequests = [];
+
+    // Goes through each listing and its requests
+    for (const listing of buyerListings) {
+        for (const request of listing.requests) {
+            if (request.buyerId.equals(new ObjectId(buyerId))) {
+                buyerRequests.push({
+                    ...request,
+                    listingTitle: listing.title,
+                    listingPrice: listing.price,
+                    listingStatus: listing.status
+                });
+            }
+        }
+    }
+
+    // Sorts requests from newest to oldest
+    buyerRequests.sort((a, b) => b.createdAt - a.createdAt);
+
+    return buyerRequests;
+}
+
+// Gets all purchase requests for a seller's listing
+export async function getRequestsByListing(listingId, sellerId) {
+    listingId = helpers.checkId(listingId, 'listing id');
+    sellerId = helpers.checkId(sellerId, 'seller id');
+
+    const listingCollection = await listings();
+
+    // Finds the requested listing
+    const listing = await listingCollection.findOne({_id: new ObjectId(listingId)});
+
+    if (!listing) {
+        throw new Error('Listing not found');
+    }
+
+    if (!listing.sellerId.equals(new ObjectId(sellerId))) {
+        throw new Error('You can only view requests on your own listings');
+    }
+
+    // Sorts requests from newest to oldest
+    listing.requests.sort((a, b) => b.createdAt - a.createdAt);
+
+    return listing;
+}
+
 
 
 
