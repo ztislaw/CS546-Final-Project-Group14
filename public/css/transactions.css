@@ -1,0 +1,140 @@
+/* Purchase request and transaction grids */
+.request-grid,
+.transaction-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+/* Purchase request and transaction cards */
+.request-card,
+.transaction-card {
+    background-color: white;
+    border: 1px solid lightgray;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.request-card-body,
+.transaction-card-body {
+    padding: 16px;
+    overflow-wrap: break-word;
+}
+
+.request-card-title {
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+.request-card-title a {
+    color: black;
+    text-decoration: none;
+}
+
+.request-card-title a:hover {
+    text-decoration: underline;
+}
+
+.request-status {
+    font-weight: bold;
+}
+
+/* Card action buttons */
+.request-card-actions,
+.transaction-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.request-card-actions button,
+.transaction-card-actions button {
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+/* Transaction tabs */
+.transaction-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+/* Transaction status filter */
+.transaction-filter {
+    max-width: 250px;
+    margin-bottom: 24px;
+}
+
+/* Transaction status colors */
+.transaction-card[data-status="Reserved"] [data-transaction-status] {
+    color: darkorange;
+    font-weight: bold;
+}
+
+.transaction-card[data-status="Completed"] [data-transaction-status] {
+    color: darkgreen;
+    font-weight: bold;
+}
+
+.transaction-card[data-status="Canceled"] [data-transaction-status] {
+    color: darkred;
+    font-weight: bold;
+}
+
+/* Small screens */
+@media (max-width: 900px) {
+    .request-grid,
+    .transaction-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Request and transaction status indicators */
+[data-request-status],
+[data-transaction-status] {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid lightgray;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Pending and reserved */
+.request-card[data-status="Pending"] [data-request-status],
+.transaction-card[data-status="Reserved"] [data-transaction-status] {
+    color: saddlebrown;
+    background-color: cornsilk;
+    border-color: goldenrod;
+}
+
+/* Accepted and completed */
+.request-card[data-status="Accepted"] [data-request-status],
+.request-card[data-status="Completed"] [data-request-status],
+.transaction-card[data-status="Completed"] [data-transaction-status] {
+    color: darkgreen;
+    background-color: honeydew;
+    border-color: darkgreen;
+}
+
+/* Rejected and canceled */
+.request-card[data-status="Rejected"] [data-request-status],
+.request-card[data-status="Canceled"] [data-request-status],
+.transaction-card[data-status="Canceled"] [data-transaction-status] {
+    color: darkred;
+    background-color: mistyrose;
+    border-color: darkred;
+}
+
+/* Withdrawn */
+.request-card[data-status="Withdrawn"] [data-request-status] {
+    color: dimgray;
+    background-color: whitesmoke;
+    border-color: gray;
+}

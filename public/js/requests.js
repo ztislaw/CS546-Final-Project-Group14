@@ -20,6 +20,7 @@ const updateRequestCard = (id, status) => {
     const card = document.getElementById(`request-${id}`);
 
     if (card) {
+        card.dataset.status = status;
         card.querySelector('[data-request-status]').textContent = status;
         card.querySelector('.request-card-actions').remove();
     }
@@ -229,6 +230,7 @@ for (const button of acceptButtons) {
                 const status = card.querySelector('[data-request-status]');
 
                 if (status.textContent === 'Pending') {
+                    card.dataset.status = 'Rejected';
                     status.textContent = 'Rejected';
 
                     card.querySelector('.request-card-actions').remove();
