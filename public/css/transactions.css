@@ -71,22 +71,6 @@
     margin-bottom: 24px;
 }
 
-/* Transaction status colors */
-.transaction-card[data-status="Reserved"] [data-transaction-status] {
-    color: darkorange;
-    font-weight: bold;
-}
-
-.transaction-card[data-status="Completed"] [data-transaction-status] {
-    color: darkgreen;
-    font-weight: bold;
-}
-
-.transaction-card[data-status="Canceled"] [data-transaction-status] {
-    color: darkred;
-    font-weight: bold;
-}
-
 /* Small screens */
 @media (max-width: 900px) {
     .request-grid,
