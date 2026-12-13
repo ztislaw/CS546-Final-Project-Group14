@@ -47,12 +47,19 @@ router.route('/my').get(requireLogin, requireVerified, async (req, res) => {
   try {
     const buyerId = req.session.user._id.toString();
     const requests = await getRequestsByBuyer(buyerId);
-
+    
+    // Gets ready each request for display
+    for (const request of requests) {
+      request._id = request._id.toString();
+      request.listingId = request.listingId.toString();
+      request.canWithdraw = request.status === 'Pending';
+      request.createdAt = request.createdAt.toLocaleDateString();
+    }
     return res.render('myRequests', {
       title: 'My Requests',
       requests: requests,
-      pageCss: '/public/css/transactions.css',
-      pageJs: '/public/js/requests.js'
+      pageCss: 'transactions.css',
+      pageJs: 'requests.js'
     });
   } catch (e) {
     return res.status(getErrorStatus(e)).render('error', {
@@ -72,6 +79,17 @@ router.route('/listing/:listingId').get(requireLogin, requireVerified, async (re
       listingId,
       sellerId
     );
+    
+    // Gets each request ready for display
+    listing._id = listing._id.toString();
+
+    for (const request of listing.requests) {
+      request._id = request._id.toString();
+      request.listingId = request.listingId.toString();
+      request.canAccept = request.status === 'Pending' && listing.status === 'Pending';
+      request.canReject = request.status === 'Pending';
+      request.createdAt = request.createdAt.toLocaleDateString();
+    }
 
     return res.render('sellerRequests', {
       title: 'Manage Purchase Requests',

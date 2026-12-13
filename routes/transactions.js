@@ -49,23 +49,40 @@ router.route('/').get(requireLogin, requireVerified, async (req, res) => {
     const transactions = await getTransactionsByUser(userId);
     const buying = [];
     const selling = [];
-
-    // Separates transactions into buying and selling
+    
+    // Prepares and separates transactions into buying and selling
     for (const transaction of transactions) {
-      if (transaction.buyerId.toString() === userId) {
+      transaction._id = transaction._id.toString();
+      transaction.listingId = transaction.listingId.toString();
+      transaction.buyerId = transaction.buyerId.toString();
+      transaction.sellerId = transaction.sellerId.toString();
+      transaction.canCancel = transaction.status === 'Reserved';
+      transaction.canComplete = transaction.status === 'Reserved' && transaction.sellerId === userId;
+      transaction.createdAt = transaction.createdAt.toLocaleDateString();
+
+      if (transaction.completedAt) {
+        transaction.completedAt = transaction.completedAt.toLocaleDateString();
+      }
+
+      if (transaction.canceledAt) {
+        transaction.canceledAt = transaction.canceledAt.toLocaleDateString();
+      }
+
+      if (transaction.buyerId === userId) {
         buying.push(transaction);
       }
 
-      if (transaction.sellerId.toString() === userId) {
+      if (transaction.sellerId === userId) {
         selling.push(transaction);
       }
     }
+
     return res.render('transactions', {
       title: 'Transaction History',
       buying: buying,
       selling: selling,
-      pageCss: '/public/css/transactions.css',
-      pageJs: '/public/js/transactions.js'
+      pageCss: 'transactions.css',
+      pageJs: 'transactions.js'
     });
   } catch (e) {
     return res.status(getErrorStatus(e)).render('error', {

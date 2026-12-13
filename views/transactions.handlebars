@@ -1,0 +1,100 @@
+<section>
+    <div class="page-header">
+        <h1>Transaction History</h1>
+        <a class="btn" href="/">Browse Listings</a>
+    </div>
+
+    <p id="transaction-error" class="error" hidden></p>
+    <p id="transaction-success" class="success" hidden></p>
+
+    <div class="transaction-tabs">
+        <button type="button" class="btn" id="buying-btn">Buying</button>
+        <button type="button" class="btn btn-secondary" id="selling-btn">Selling</button>
+    </div>
+
+    <div class="transaction-filter">
+        <label for="status-filter">Filter by Status:</label>
+        <select id="status-filter">
+            <option value="All">All</option>
+            <option value="Reserved">Reserved</option>
+            <option value="Completed">Completed</option>
+            <option value="Canceled">Canceled</option>
+        </select>
+    </div>
+
+    <section id="buying-section">
+        <h2>Buying</h2>
+
+        {{#if buying.length}}
+            <ul class="transaction-grid">
+                {{#each buying}}
+                    <li class="transaction-card" id="transaction-{{_id}}" data-status="{{status}}">
+                        <div class="transaction-card-body">
+                            <h3><a href="/listings/{{listingId}}">View Listing</a></h3>
+
+                            <p class="listing-price">${{price}}</p>
+                            <p>Status: <span data-transaction-status>{{status}}</span></p>
+                            <p class="listing-meta">Created: {{createdAt}}</p>
+
+                            {{#if completedAt}}
+                                <p class="listing-meta">Completed: {{completedAt}}</p>
+                            {{/if}}
+
+                            {{#if canceledAt}}
+                                <p class="listing-meta">Canceled: {{canceledAt}}</p>
+                            {{/if}}
+
+                            <div class="transaction-card-actions">
+                                {{#if canCancel}}
+                                    <button type="button" class="btn-danger cancel-btn" data-id="{{_id}}">Cancel Reservation</button>
+                                {{/if}}
+                            </div>
+                        </div>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p class="empty-state">You have no buying transactions yet.</p>
+        {{/if}}
+    </section>
+
+    <section id="selling-section" hidden>
+        <h2>Selling</h2>
+
+        {{#if selling.length}}
+            <ul class="transaction-grid">
+                {{#each selling}}
+                    <li class="transaction-card" id="transaction-{{_id}}" data-status="{{status}}">
+                        <div class="transaction-card-body">
+                            <h3><a href="/listings/{{listingId}}">View Listing</a></h3>
+
+                            <p class="listing-price">${{price}}</p>
+                            <p>Status: <span data-transaction-status>{{status}}</span></p>
+                            <p class="listing-meta">Created: {{createdAt}}</p>
+
+                            {{#if completedAt}}
+                                <p class="listing-meta">Completed: {{completedAt}}</p>
+                            {{/if}}
+
+                            {{#if canceledAt}}
+                                <p class="listing-meta">Canceled: {{canceledAt}}</p>
+                            {{/if}}
+
+                            <div class="transaction-card-actions">
+                                {{#if canComplete}}
+                                    <button type="button" class="btn complete-btn" data-id="{{_id}}">Complete Sale</button>
+                                {{/if}}
+
+                                {{#if canCancel}}
+                                    <button type="button" class="btn-danger cancel-btn" data-id="{{_id}}">Cancel Reservation</button>
+                                {{/if}}
+                            </div>
+                        </div>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else}}
+            <p class="empty-state">You have no selling transactions yet.</p>
+        {{/if}}
+    </section>
+</section>
