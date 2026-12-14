@@ -1,5 +1,12 @@
 <div class="detail-section">
     <h2>Purchase Requests</h2>
+    
+    <div class="status-progress" data-status="{{listing.status}}">
+    <span data-step="Available">Available</span>
+    <span data-step="Pending">Pending</span>
+    <span data-step="Reserved">Reserved</span>
+    <span data-step="Sold">Sold</span>
+    </div>
 
     {{#if verified}}
         {{#if isOwner}}

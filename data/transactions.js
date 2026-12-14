@@ -8,11 +8,13 @@ export async function getTransactionById(id){
 
     const transactionCollection = await transactions();
 
-    // Finds the transaction in the database 
+    // Finds the transaction in the database using it Id
     const transaction = await transactionCollection.findOne({_id: new ObjectId(id)});
 
     if (!transaction) {
-        throw new Error('Transaction not found');
+        const error = new Error('Transaction not found');
+        error.status = 404;
+        throw error;
     }
 
     // Returns the requested transaction

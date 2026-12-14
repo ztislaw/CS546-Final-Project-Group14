@@ -84,6 +84,8 @@ if (requestForm) {
                 statusBadge.textContent = 'Pending';
             }
 
+            updateProgressBar('Pending');
+
             showRequestMessage(requestSuccess, 'Purchase request submitted.');
         } catch (e) {
             showRequestMessage(requestError, 'Could not submit the request. Please try again.');
@@ -250,4 +252,36 @@ for (const button of acceptButtons) {
             button.disabled = false;
         }
     });
+}
+
+// Updates the listing status progress bar
+const updateProgressBar = (status) => {
+    const progressBar = document.querySelector('.status-progress');
+
+    if (!progressBar) {
+        return;
+    }
+
+    const statuses = ['Available', 'Pending', 'Reserved', 'Sold'];
+    const currentIndex = statuses.indexOf(status);
+    progressBar.dataset.status = status;
+
+    const steps = progressBar.querySelectorAll('[data-step]');
+
+    for (const step of steps) {
+        const stepIndex = statuses.indexOf(step.dataset.step);
+
+        if (stepIndex <= currentIndex) {
+            step.classList.add('active');
+        } else {
+            step.classList.remove('active');
+        }
+    }
+};
+
+// Displays the progress bar when the page loads
+const progressBar = document.querySelector('.status-progress');
+
+if (progressBar) {
+    updateProgressBar(progressBar.dataset.status);
 }

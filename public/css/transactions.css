@@ -122,3 +122,30 @@
     background-color: whitesmoke;
     border-color: gray;
 }
+
+/* Listing status progress bar */
+.status-progress {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0;
+}
+
+.status-progress span {
+    flex: 1;
+    padding: 8px 4px;
+    background-color: lightgray;
+    color: black;
+    text-align: center;
+    font-size: 14px;
+    border-radius: 4px;
+}
+
+.status-progress span.active {
+    background-color: firebrick;
+    color: white;
+}
+
+.status-progress[data-status="Canceled"] span {
+    background-color: whitesmoke;
+    color: dimgray;
+}

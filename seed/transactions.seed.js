@@ -35,14 +35,14 @@ export async function seedTransactions(seededUsers, seededListings) {
 
     // Reserved Algorithms Textbook with multiple requests
     const request1 = await submitRequest(
-        seededListings[8]._id.toString(),
+        seededListings[1]._id.toString(),
         alice,
         'I need this textbook for next semester.',
         'Tuesday after class'
     );
 
     await submitRequest(
-        seededListings[8]._id.toString(),
+        seededListings[1]._id.toString(),
         charlie,
         'I am interested in buying this textbook.',
         'Wednesday afternoon'
@@ -59,7 +59,7 @@ export async function seedTransactions(seededUsers, seededListings) {
 
     // Completed sale for the Physics Textbook
     const request2 = await submitRequest(
-        seededListings[10]._id.toString(),
+        seededListings[2]._id.toString(),
         diana,
         'I would like to purchase this textbook.',
         'Monday morning'

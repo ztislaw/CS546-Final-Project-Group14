@@ -95,8 +95,8 @@ router.route('/listing/:listingId').get(requireLogin, requireVerified, async (re
       title: 'Manage Purchase Requests',
       listing: listing,
       requests: listing.requests,
-      pageCss: '/public/css/transactions.css',
-      pageJs: '/public/js/requests.js'
+      pageCss: 'transactions.css',
+      pageJs: 'requests.js'
     });
   } catch (e) {
     return res.status(getErrorStatus(e)).render('error', {

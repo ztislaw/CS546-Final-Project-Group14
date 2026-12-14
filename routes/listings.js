@@ -188,6 +188,7 @@ router
 
       return res.render('listingDetail', {
         title: listing.title,
+        pageCss: 'transactions.css',
         listing: {
           _id: listing._id.toString(),
           title: listing.title,
