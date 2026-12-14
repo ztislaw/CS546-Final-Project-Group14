@@ -3,7 +3,7 @@ import { dbConnection, closeConnection } from '../config/mongoConnection.js';
 // Uncomment each module's seed function as teammates merge their seed files:
 import { seedUsers } from './users.seed.js';
 import { seedListings } from './listings.seed.js';
-// import { seedTransactions } from './transactions.seed.js';
+import { seedTransactions } from './transactions.seed.js';
 import { seedInteractions } from './interactions.seed.js';
 // import { seedReviews } from './reviews.seed.js';
 
@@ -18,8 +18,8 @@ const main = async () => {
 
     const seededListings = await seedListings(seededUsers);
 
-    // 3. C — 
-    // const seededTransactions = await seedTransactions(seededUsers, seededListings);
+    // 3. C — Purchase Requests & Transactions
+    const seededTransactions = await seedTransactions(seededUsers, seededListings);
 
     // 4. D — Favorites & Conversations (needs user IDs and listing IDs)
     await seedInteractions(seededUsers, seededListings);

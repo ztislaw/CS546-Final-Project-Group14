@@ -1,0 +1,34 @@
+<li class="request-card" id="request-{{_id}}" data-status="{{status}}">
+    <div class="request-card-body">
+        {{#if listingTitle}}
+            <h2 class="request-card-title">
+                <a href="/listings/{{listingId}}">{{listingTitle}}</a>
+            </h2>
+            <p class="listing-price">${{listingPrice}}</p>
+        {{/if}}
+
+        <p class="request-status">Status: <span data-request-status>{{status}}</span></p>
+
+        <p><strong>Message:</strong> {{message}}</p>
+        <p><strong>Pickup Availability:</strong> {{pickupAvailability}}</p>
+        <p class="listing-meta">Submitted: {{createdAt}}</p>
+
+        {{#if rejectReason}}
+            <p><strong>Rejection Reason:</strong> {{rejectReason}}</p>
+        {{/if}}
+
+        <div class="request-card-actions">
+            {{#if canWithdraw}}
+                <button type="button" class="btn-danger withdraw-btn" data-id="{{_id}}">Withdraw Request</button>
+            {{/if}}
+
+            {{#if canAccept}}
+                <button type="button" class="btn accept-btn" data-id="{{_id}}">Accept Request</button>
+            {{/if}}
+
+            {{#if canReject}}
+                <button type="button" class="btn-danger reject-btn" data-id="{{_id}}">Reject Request</button>
+            {{/if}}
+        </div>
+    </div>
+</li>

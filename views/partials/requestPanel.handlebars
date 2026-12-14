@@ -1,0 +1,43 @@
+<div class="detail-section">
+    <h2>Purchase Requests</h2>
+    
+    <div class="status-progress" data-status="{{listing.status}}">
+    <span data-step="Available">Available</span>
+    <span data-step="Pending">Pending</span>
+    <span data-step="Reserved">Reserved</span>
+    <span data-step="Sold">Sold</span>
+    </div>
+
+    {{#if verified}}
+        {{#if isOwner}}
+            <p>View and manage purchase requests for this listing.</p>
+
+            <a class="btn" href="/requests/listing/{{listing._id}}">Manage Requests</a>
+        {{else}}
+            <form id="request-form" data-listing-id="{{listing._id}}" data-status="{{listing.status}}" hidden>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" maxlength="500" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="pickupAvailability">Pickup Availability</label>
+                    <textarea id="pickupAvailability" name="pickupAvailability" maxlength="500" required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn">Submit Purchase Request</button>
+                </div>
+            </form>
+
+            <p id="request-unavailable" class="form-hint" hidden>This listing is not accepting purchase requests.</p>
+
+            <p id="request-error" class="error" hidden></p>
+            <p id="request-success" class="success" hidden></p>
+        {{/if}}
+    {{else}}
+        <p>Log in with a verified Stevens account to submit purchase requests.</p>
+    {{/if}}
+</div>
+
+<script src="/public/js/requests.js" defer></script>
