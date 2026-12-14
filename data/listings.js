@@ -242,11 +242,7 @@ export async function getListingById(id) {
 
 
 
-    const listingCollection = await listings();
-    await listingCollection.updateOne(
-      { _id: new ObjectId(listingId), status: { $ne: 'Sold' } },
-      { $set: { status: 'Canceled', updatedAt: new Date() } }
-    );
+
 
   
     return { listingId, deleted: true };

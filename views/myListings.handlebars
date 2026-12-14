@@ -32,6 +32,14 @@
                                         {{/if}}
 
 
+                                        {{#if isPending}}
+                                            <a class="btn btn-secondary" href="/requests/listing/{{_id}}">Manage Requests</a>
+                                        {{/if}}
+                                        {{#if isReserved}}
+                                            <a class="btn btn-secondary" href="/transactions">Transactions</a>
+                                        {{/if}}
+
+
                                         {{#if canDelete}}
                                             <button type="button" class="btn-danger delete-btn" data-id="{{_id}}">Delete</button>
                                         {{/if}}

@@ -126,7 +126,9 @@ const toCard = (listing) =>{
     condition: listing.condition,
     imageUrl: listing.imageUrl,
     canEdit: EDITABLE_STATUSES.includes(listing.status),
-    canDelete: listing.status !== 'Sold' && listing.status !== 'Canceled'
+    canDelete: listing.status !== 'Sold' && listing.status !== 'Canceled',
+    isPending: listing.status === 'Pending',
+    isReserved: listing.status === 'Reserved'
   };
 }
 
