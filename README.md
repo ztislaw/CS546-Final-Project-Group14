@@ -98,3 +98,15 @@ All seed accounts use the password `Password1!`.
 
 
 ### Part D: Browsing & Interaction (Ayush Kakkar)
+
+1. Use an explicitly disposable local database for any seed run: the master seed drops its configured database. Follow [Part D disposable setup](fixtures/part-d/README.md#disposable-local-demo), then open http://localhost:3000. Existing/team data must never be reseeded for this walkthrough.
+
+2. On **Home**, search for `textbook`, choose **Textbooks**, set minimum price **40** and maximum **65**, and select **price-asc**. With the current seed, expect **Calculus Textbook — $45.00 (Available)** followed by **Algorithms Textbook — $60.00 (Reserved)**. Check that the filters stay selected after submission and refresh. Reset, try an unmatched keyword for the empty state, and try minimum 65 / maximum 40 for the validation error. Search for `hoodie`: **Stevens Hoodie (Size M)** should appear with its **Pending** badge. Sold and Canceled listings should stay hidden.
+
+3. Log in as **diana@stevens.edu** (`Password1!`). Open **Favorites**, remove **Calculus Textbook**, and refresh to confirm it stays removed. Find the textbook on Home, open its detail page, click **Save favorite**, and refresh: the button should read **Remove favorite** and the item should be back in Favorites. Diana's seeded favorites also demonstrate Reserved Algorithms and Sold Physics showing their current status.
+
+4. Still as Diana, open **Messages** and the existing **Calculus Textbook** conversation with Alice. Send a message and confirm it appears without a reload. In a separate browser profile, log in as **alice@stevens.edu**, open the same conversation, and reply; refresh Diana's thread to see the reply. Whitespace-only and over-1,000-character messages must be rejected, with errors beside the form. Text resembling HTML must display as text.
+
+5. As Diana, open **Stevens Hoodie (Size M)** from Home and click **Message seller / open conversation**. This is a fresh conversation on the seeded Pending listing: Alice is the seller and Bob owns its pending purchase request, so Diana is an eligible different buyer. Send a message, return to the listing, and click again: it should reopen the same thread. Alice must not be able to message herself. New conversations on Reserved/Sold/Canceled listings remain blocked; existing threads still reopen. As Evan in another profile, try Diana's private thread URL and confirm access is denied. Guests and the unverified seed account must not gain access to protected Favorites/Messages actions.
+
+6. In the same browser/profile, visit **Calculus Textbook → Algorithms Textbook → Calculus Textbook**. On the detail page or Home, **Recently viewed** should put Calculus first, Algorithms second, with neither duplicated and with current Available/Reserved badges. This history is stored per browser, independently of account. Click **Clear History** on Home and refresh Home: it should remain empty. Opening a listing detail page afterward correctly adds that listing back.

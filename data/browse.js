@@ -21,7 +21,7 @@ export function validateFilters(input = {}) {
 }
 export async function browseListings(input) {
   const filters = validateFilters(input);
-  const query = { status: { $in: ['Available', 'Reserved'] } };
+  const query = { status: { $in: ['Available', 'Pending', 'Reserved'] } };
   if (filters.q) query.title = { $regex: filters.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   if (filters.category) query.category = filters.category;
   if (filters.min || filters.max) {

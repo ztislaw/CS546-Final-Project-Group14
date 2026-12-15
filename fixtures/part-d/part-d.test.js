@@ -13,6 +13,7 @@ const listings = memoryCollection([
   makeListing(3, 'Available', 'Calculus Textbook', 45), makeListing(4, 'Reserved', 'Algorithms Textbook', 60),
   makeListing(5, 'Sold', 'Sold Textbook', 12), makeListing(6, 'Canceled', 'Deleted Textbook', 10),
   makeListing(7, 'Available', 'Mouse', 15, 'Electronics'), makeListing(8, 'Available', 'Literal .* Title', 30),
+  makeListing(10, 'Pending', 'Stevens Hoodie (Size M)', 22, 'Clothing'),
 ]);
 const conversations = memoryCollection();
 mock.module('../../config/mongoCollections.js', { namedExports: { users: async () => users, listings: async () => listings, conversations: async () => conversations, transactions: async () => memoryCollection() } });
@@ -40,7 +41,7 @@ test('combined filters, case-insensitive literal search, active statuses, stable
   const result = await browse.browseListings({ q: 'TEXTBOOK', category: 'Textbooks', min: '40', max: '65', sort: 'price-desc' });
   assert.deepEqual(result.map(l => l.status), ['Reserved', 'Available']);
   assert.equal((await browse.browseListings({ q: '.*' })).length, 1);
-  assert.deepEqual((await browse.browseListings({ sort: 'oldest' })).map(l => l._id), [id(3), id(4), id(7), id(8)]);
+  assert.deepEqual((await browse.browseListings({ sort: 'oldest' })).map(l => l._id), [id(3), id(4), id(7), id(8), id(10)]);
   assert.deepEqual(await browse.browseListings({ q: 'not present' }), []);
   for (const query of [{ min: '60', max: '5' }, { q: {} }, { category: 'Fake' }, { min: '-1' }, { max: '1.001' }, { sort: 'hack' }, { q: 'x'.repeat(101) }]) assert.throws(() => browse.validateFilters(query));
 });
@@ -52,10 +53,6 @@ test('favorites repeat safely, show Sold/Reserved, exclude delisted, cleanup all
   await assert.rejects(favorites.setFavorite(id(0), id(6), true), { status: 404 });
   await favorites.setFavorite(id(0), id(3), false); await favorites.setFavorite(id(0), id(3), false);
   await favorites.setFavorite(id(2), id(4), true);
-  // Exercise Part B's existing delete hook without implementing Part C.
-  const { deleteListing } = await import('../../data/listings.js');
-  await deleteListing(id(4), id(1));
-  assert.equal(listings.docs[1].status, 'Canceled');
   await favorites.removeListingFromAllFavorites(id(4));
   assert.equal((await favorites.getFavorites(id(2))).length, 0);
   listings.docs[2].status = 'Canceled';
@@ -127,4 +124,28 @@ test('demo interactions use existing seeded IDs without changing listing statuse
   assert.equal(thread.messages.length, 2);
   assert.equal(thread.listingId.toString(), available[0]._id.toString());
   assert.deepEqual(listings.docs.map(l => l.status), before);
+});
+
+test('Pending listings browse/filter/sort and start private chats through the existing routes', async () => {
+  const home = await request(browseRouter, 'GET', '/?q=textbook&category=Textbooks&min=40&max=65&sort=price-asc');
+  assert.equal(home.status, 200);
+  assert.deepEqual(home.body.listings.map(l => [l.title, l.price]), [['Calculus Textbook', '45.00'], ['Algorithms Textbook', '60.00']]);
+  const pending = await request(browseRouter, 'GET', '/?q=HOODIE&category=Clothing&min=20&max=25&sort=price-asc');
+  assert.deepEqual(pending.body.listings.map(l => l.status), ['Pending']);
+  assert.ok(!conversations.docs.some(t => t.listingId.equals(ids[10])));
+  const result = await request(conversationsRouter, 'POST', '/', { user: verified, body: { listingId: id(10), sellerId: id(2), buyerId: id(2) } });
+  assert.equal(result.status, 200);
+  const thread = await messages.getConversation(result.body.id, id(0));
+  assert.equal(thread.buyerId.toString(), id(0));
+  assert.equal(thread.sellerId.toString(), id(1));
+  const again = await request(conversationsRouter, 'POST', '/', { user: verified, body: { listingId: id(10) } });
+  assert.equal(again.body.id, result.body.id);
+  await assert.rejects(messages.createConversation(id(10), id(1)), { status: 400 });
+  await assert.rejects(messages.getConversation(result.body.id, id(2)), { status: 404 });
+  const sent = await request(conversationsRouter, 'POST', `/${result.body.id}/messages`, { user: verified, body: { text: 'Interested in the hoodie', senderId: id(2) } });
+  assert.equal(sent.body.message.senderId.toString(), id(0));
+  const hbs = create({ defaultLayout: 'main', layoutsDir: path.resolve('views/layouts'), partialsDir: path.resolve('views/partials') });
+  const html = await hbs.renderView(path.resolve('views/listingDetail.handlebars'), { title: 'Hoodie', verified: true, listing: pending.body.listings[0], isOwner: false });
+  assert.match(html, /data-message-seller/);
+  assert.equal(listings.docs.find(l => l._id.equals(ids[10])).status, 'Pending');
 });

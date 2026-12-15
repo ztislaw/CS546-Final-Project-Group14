@@ -20,7 +20,7 @@ export async function createConversation(listingId, buyerId) {
   const col = await conversations();
   const existing = await col.findOne({ listingId: listingKey, buyerId: buyer });
   if (existing) return existing;
-  if (listing.status !== 'Available') throw fail('New conversations require an Available listing.');
+  if (!['Available', 'Pending'].includes(listing.status)) throw fail('New conversations require an Available or Pending listing.');
   // Deterministic primary key enforces one thread per listing and buyer, including concurrent requests.
   const _id = oid(createHash('sha256').update(`${listingKey}:${buyer}`).digest('hex').slice(0, 24));
   const now = new Date();
