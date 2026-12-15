@@ -94,7 +94,38 @@ All seed accounts use the password `Password1!`.
    and its page shows 404.
 
 ### Part C: Transaction Workflow (Naima Sana)
+1. Log in as `diana@stevens.edu` and open an Available listing, such as **Wireless Mouse**. Submit the purchase request form with a message and pickup availability.
+   - Try submitting empty fields to see different validation errors.
+   - Submit a valid request and confirm the listing status and progress bar change from Available to Pending without a page reload.
+   - Refresh and try submitting another request for the same listing to see the duplicate request error.
 
+2. Open **My Requests** in the header.
+   - Confirm the submitted request appears with its status, message, and pickup availability.
+   - Click **Withdraw Request** and confirm the status changes to Withdrawn without a page reload.
+   - Return to the listing and confirm its status is Available again if no other pending requests remain.
+
+3. Log in as `alice@stevens.edu` and open **My Listings**. Find **Stevens Hoodie (Size M)** and click **Manage Requests**.
+   - Review Bob's seeded pending request.
+   - Click **Accept Request** and confirm the listing becomes Reserved and the request becomes Accepted.
+   - If multiple pending requests exist, confirm the remaining requests are automatically rejected.
+   - Confirm the Reserved listing no longer accepts new purchase requests.
+
+4. Log in as `bob@stevens.edu` and open **Transactions**.
+   - Switch between the **Buying** and **Selling** tabs and filter transactions by All, Reserved, Completed, and Canceled.
+   - Under Selling, find the reserved **Algorithms Textbook** transaction and click **Complete Sale**.
+   - Confirm the transaction becomes Completed without a page reload and the listing becomes Sold.
+   - Buyers should not have the option to complete a sale.
+
+5. While as Bob, open the Buying tab and find the reserved **Stevens Hoodie (Size M)** transaction  created in step 3.
+   - Click **Cancel Reservation** and confirm the transaction becomes Canceled.
+   - Return to the listing and confirm it becomes Available again.
+   - Both buyers and sellers can cancel a reserved transaction, but completed transactions cannot be canceled.
+
+6. Log in as `evan@stevens.edu` and open **My Requests** to view the seeded Withdrawn request. Then log in as `fiona@stevens.edu` to view the seeded Rejected request and its rejection reason.
+   - To test rejection, submit a new request on another user's Available listing, log in as the seller, open **Manage Requests**, and click **Reject Request**.
+   - Enter a rejection reason and confirm the request status updates without a page reload.
+
+7. Lastly, log in as `unverified@stevens.edu` and confirm that purchase request and transaction actions are restricted. Verified users must also be prevented from submitting purchase requests on their own listings or managing another user's requests.
 
 
 ### Part D: Browsing & Interaction (Ayush Kakkar)
