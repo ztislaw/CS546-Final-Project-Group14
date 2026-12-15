@@ -5,7 +5,7 @@ import { seedUsers } from './users.seed.js';
 import { seedListings } from './listings.seed.js';
 import { seedTransactions } from './transactions.seed.js';
 import { seedInteractions } from './interactions.seed.js';
-// import { seedReviews } from './reviews.seed.js';
+import { seedReviews } from './reviews.seed.js';
 
 const main = async () => {
   const db = await dbConnection();
@@ -25,7 +25,7 @@ const main = async () => {
     await seedInteractions(seededUsers, seededListings);
 
     // 5. A — Reviews (needs buyer/seller IDs and Completed transaction IDs)
-    // await seedReviews(seededUsers, seededTransactions);
+    const seededReviews = await seedReviews(seededTransactions);
 
     console.log('Done seeding database.');
   } catch (e) {
