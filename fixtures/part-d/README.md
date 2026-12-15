@@ -2,9 +2,9 @@
 
 Implements the existing `/`, `/favorites`, `/conversations`, and `/recently-viewed` stubs. Uses the existing verified-user middleware, Part B's `getListingById`, embedded `conversations.messages`, and ObjectIds in `users.favorites`. Part D never writes a listing status. A deterministic conversation ObjectId derived from listing/buyer IDs prevents duplicate threads on concurrent creates without requiring a migration; existing threads are found and reused first.
 
-Browse shows Available and Reserved; keyword search is literal and case-insensitive. Prices range from 0 to 10,000 with up to two decimal places. Valid and invalid scalar filter values stay in the form; invalid ranges return HTTP 400. Favorites and recent history show current statuses (including Sold), excluding Canceled and missing listings. Recently viewed is a deduplicated, newest-first, 20-ID list in localStorage, keyed `stevens-marketplace-recently-viewed`. The history endpoint validates all IDs and rejects arrays over 20. Clearing history also prevents a delayed response from repopulating the page.
+Browse shows Available, Pending, and Reserved; keyword search is literal and case-insensitive. Prices range from 0 to 10,000 with up to two decimal places. Valid and invalid scalar filter values stay in the form; invalid ranges return HTTP 400. Favorites and recent history show current statuses (including Sold), excluding Canceled and missing listings. Recently viewed is a deduplicated, newest-first, 20-ID list in localStorage, keyed `stevens-marketplace-recently-viewed`. The history endpoint validates all IDs and rejects arrays over 20. Clearing history also prevents a delayed response from repopulating the page.
 
-Authenticated, verified participants alone can read/post threads. The server derives sender/seller identities. New threads require Available listings and a different buyer/seller. Reopening an existing thread and continuing messages works after reservation; client-supplied seller/sender fields are ignored. Messages have a raw-input limit of 1,000 characters and cannot be whitespace-only. AJAX errors use aria-live regions; DOM insertions use textContent.
+Authenticated, verified participants alone can read/post threads. The server derives sender/seller identities. New threads require Available or Pending listings and a different buyer/seller. Reopening an existing thread and continuing messages works after reservation; client-supplied seller/sender fields are ignored. Messages have a raw-input limit of 1,000 characters and cannot be whitespace-only. AJAX errors use aria-live regions; DOM insertions use textContent.
 
 ## Automated checks actually run
 
@@ -14,12 +14,13 @@ Install the repository dependencies, then use Node 22.3+ with experimental modul
 node --experimental-test-module-mocks --test fixtures/part-d/*.test.js
 ```
 
-11 checks pass. These are isolated checks, **not** a claim of live MongoDB/browser end-to-end coverage. A test-only collection substitute implements the Mongo operations used by Part D; real routes and middleware execute against lightweight request/response doubles without sockets. Client tests execute the actual script in a VM with a small DOM/localStorage/fetch substitute. Handlebars templates render using the real engine.
+12 checks pass. These are isolated checks, **not** a claim of live MongoDB/browser end-to-end coverage. A test-only collection substitute implements the Mongo operations used by Part D; real routes and middleware execute against lightweight request/response doubles without sockets. Client tests execute the actual script in a VM with a small DOM/localStorage/fetch substitute. Handlebars templates render using the real engine.
 
 Coverage:
 
 - Combined keyword/category/price filters, literal regex metacharacters, sorting, empty results, invalid query types/ranges, and preserving invalid range inputs.
-- Repeat-safe favorite add/remove; Reserved/Sold display; exclusion of Canceled; all-user cleanup, including invocation through Part B's existing delete function.
+- Repeat-safe favorite add/remove; Reserved/Sold display; exclusion of Canceled; all-user cleanup.
+- Pending browse/filter/sort and fresh thread creation through the existing routes; verified nonowner detail-page messaging button.
 - Thread reuse and concurrent create calls; actual listing seller; self-message/status restrictions; participant checks; session-derived sender; continued messages after reservation; blank/1,001-character rejection and 1,000-character acceptance.
 - Guest/unverified checks on every protected route and nonparticipant read/post denials.
 - History cap, deduplication, order, current status, missing/delisted exclusions, clear, and an in-flight clear race.
@@ -63,9 +64,9 @@ Keep this terminal's variables/preload confined to the demo. Production configur
 3. Open Diana's seeded conversation; exchange messages as Diana/Alice in separate browser profiles. Check whitespace, 1,000 characters, and 1,001 characters (server request as well as textarea). Insert literal `<script>alert(1)</script>` and verify it displays as text. Sending stays on the thread page.
 4. Try that thread URL and message POST as Evan: access denied. Check Favorites and Messages as a guest and unverified account. Tampered sender/seller fields must not grant access or spoof a sender.
 5. Visit A → B → A: history should show A then B once each. Refresh to get current statuses; missing/delisted items disappear. Clear History, reload, and confirm it stays empty.
-6. With Part C implemented, reserve a disposable listing: browse must show its Reserved badge; new buyers cannot start a thread, existing participants can continue. Sold hides from browse but remains in favorites/history. Cancel/delist hides from all three. These status cases are covered in isolated fixtures; no Part D handler writes statuses.
+6. On the current full seed, search for the Pending Stevens Hoodie and start a fresh chat as Diana (Alice is its seller and Bob is its purchase requester). Reserve another disposable listing through Part C: browse must show its Reserved badge; new buyers cannot start a thread, existing participants can continue. Sold hides from browse but remains in favorites/history. Cancel/delist hides from all three. These status cases are covered in isolated fixtures; no Part D handler writes statuses.
 
-Dependency: `data/transactions.js` currently exports empty `getTransactionById` and `delistListing` functions. Part B already calls the latter and Part D's cleanup on deletion, then writes Canceled. D's deletion cleanup is exercised, but reservation/request cancellation and transaction-driven live Reserved/Sold checks depend on Part C. This implementation does not fill those teammate stubs.
+The current GitHub main includes Part C's transaction workflow and seed. Its seed leaves Algorithms Textbook Reserved, Physics Textbook Sold, and Stevens Hoodie Pending. The Part D seed then saves the first three textbooks for Diana and creates her Calculus chat with Alice. See the root README's Part D walkthrough for the current account-specific demo. These source fixtures were inspected; live native MongoDB/browser checks remain blocked by the environment. No teammate transaction or account/review implementation is changed here.
 
 ## Changed files
 
