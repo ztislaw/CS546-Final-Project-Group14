@@ -48,7 +48,30 @@ All seed accounts use the password `Password1!`.
 
 ### Part A: Accounts, Security & Reviews (Steven Tejada)
 
+1. Open **Log In** and submit empty or invalid inputs to see validation errors. Confirm that visiting a protected route like `/listings/new` while logged out redirects to `/login`.
 
+2. Open **Register** in the header.
+   - Enter a non-`@stevens.edu` email to see the domain error.
+   - Enter an already registered email (such as `alice@stevens.edu`) to see the duplicate account error.
+   - Test an invalid password or mismatched confirmation (passwords require at least 8 characters with uppercase, lowercase, a number, a special character, and no spaces).
+   - Register a new `@stevens.edu` account.
+
+3. Check your email (if SMTP is configured in `.env`) or the server terminal (console fallback) for the verification link.
+   - Open an invalid link like `/verify?token=invalid` to see the verification error page.
+   - Open the real verification link to verify the account, then log in using mixed casing (e.g., `ALICE@STEVENS.EDU`) to confirm case-insensitive login.
+   - Confirm that visiting `/login` or `/register` while signed in redirects to `/`.
+
+4. Click **Log Out**, then log in as `unverified@stevens.edu`.
+   - Confirm the unverified banner appears at the top and protected pages (such as **Create Listing** or **Transactions**) redirect to `/resend-verification`.
+   - Request a new verification link, then immediately submit again to see the 60-second cooldown error.
+
+5. Log in as `diana@stevens.edu` and open Charlie's seller profile (via one of his listings).
+   - Because Diana has an unreviewed `Completed` purchase from Charlie, the **Leave a Review** form appears.
+   - Submit a rating and review text; confirm the new review card appears and the average rating updates without a page reload, and the form disappears.
+   - Click **Edit** on your review to update the rating/text inline, then click **Delete** to remove it and watch the average rating update.
+
+6. Log in as `bob@stevens.edu` and open Alice's seller profile (or click **My Profile** in the header).
+   - Confirm Alice's seeded review from Bob displays with **Edit** and **Delete** buttons for Bob, while other users (and Alice viewing her own profile) cannot edit/delete it or leave a review without an unreviewed completed transaction.
 
 ### Part B: Listings & Seller Management (Zhoutian Han)
 
